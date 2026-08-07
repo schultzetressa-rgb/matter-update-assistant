@@ -1,78 +1,63 @@
 # Matter Update Assistant
 
-An agentic AI prototype that turns fictional court notices and scheduling orders into evidence-cited, Clio-compatible calendar-entry candidates for a Lead Paralegal to review.
+Matter Update Assistant is an AI prototype for legal operations teams. It reads fictional court notices and prepares calendar updates for a Lead Paralegal to review.
 
-**[Open the live prototype](https://schultzetressa-rgb.github.io/matter-update-assistant/)**
+**[Try the live prototype](https://schultzetressa-rgb.github.io/matter-update-assistant/)**
 
-## Why I built it
+## The problem
 
-Legal operations teams spend significant time reading court communications, matching them to active matters, and manually entering hearings and filing deadlines. That work is repetitive, but mistakes can have serious consequences.
+Paralegals spend time reading court notices, finding the right matter, and entering hearings and filing dates by hand. This work is repetitive, and a missed or incorrect date can have serious consequences.
 
-I designed the Matter Update Assistant to reduce the rekeying burden without handing consequential decisions to an agent. The prototype extracts only dates explicitly stated in the source, connects every proposed update to supporting evidence, independently verifies the result, and requires a human decision before any simulated record is created.
+## What I built
 
-## What the prototype demonstrates
+The prototype:
 
-- A complete workflow from a routed communication to a reviewable Matter update
-- Router, Processing, and independent Verification responsibilities
-- Source citations for every proposed Court Event and Filing Deadline
-- Matter matching and Matter-scoped duplicate detection
-- Clear Ready for Review, Needs Attention, and Rejected states
-- Entry-level editing and exclusion before approval
-- A visible human approval gate and activity history
-- Seven regression evals covering happy paths, ambiguity, duplicates, unsupported inputs, relative deadlines, and omission detection
+- Reads a court notice or scheduling order
+- Matches it to a fictional open matter
+- Finds dates that are clearly written in the source
+- Prepares calendar entries with supporting quotes
+- Checks the work a second time for errors or missed dates
+- Flags unclear, conflicting, or duplicate information
+- Requires a person to review everything before any simulated update
 
-## Try these demo paths
+## Try the demo
 
-1. Open **Review Queue** and inspect `ORD-2001` for a preprocessed happy path with three verified entries.
-2. Open `ORD-2008` to see a possible duplicate block approval until the reviewer resolves or excludes it.
-3. Open `ORD-2016` to see an incorrectly routed consultation transcript rejected with no proposed Clio operation.
-4. Open **Demo Inbox** and process a new fictional court communication.
-5. Open **Evals** to review the test cases, results, iteration evidence, and known limitations.
+Open the **Review Queue** and choose:
 
-## Product and safety decisions
+- `ORD-2001` for a completed happy path that is ready for review
+- `ORD-2008` for a possible duplicate that needs a human decision
+- `ORD-2016` for an unsupported item that is rejected safely
 
-- **Human-controlled execution:** the agent cannot approve or save updates autonomously.
-- **Explicit dates only:** it never calculates legal deadlines from court rules or relative instructions.
-- **Independent verification:** a second role rescans the complete source for unsupported values, conflicts, and omissions.
-- **Evidence before trust:** each candidate includes an exact source excerpt.
-- **Safe escalation:** unresolved Matter matches, possible duplicates, conflicts, and unclear dates remain ineligible for execution.
-- **Synthetic data:** every person, firm, court, case, email, and record in the demo is fictional.
+You can also open **Demo Inbox** to process a new fictional order and **Evals** to see how the prototype was tested.
 
-## Evaluation evidence
+## Important safety choices
 
-The prototype includes seven passing regression evals. These results follow exploratory testing that exposed and corrected decision-consistency, duplicate-handling, citation, parsing, and eval-wiring failures; they are not presented as flawless first-run performance.
+- The assistant never approves its own work.
+- It only uses dates clearly stated in the source.
+- It does not calculate legal deadlines.
+- Every proposed entry includes a supporting quote.
+- Unclear or risky items are blocked until a person resolves them.
+- All names, cases, courts, emails, and records are fictional.
 
-One controlled eval deliberately gives Verification an incomplete Processing handoff. Verification finds and cites the omitted deadline and blocks execution. A separate dense-order test runs Processing normally across seven explicit dates and verifies completeness over five consecutive runs.
+## How I tested it
 
-## How it works
+The prototype includes seven passing test cases. They cover a normal order, a missing matter match, a missed deadline, conflicting dates, relative deadlines, a possible duplicate, and an unsupported communication.
 
-```text
-Demo Email Inbox
-      ↓
-Router / Orchestrator
-      ↓
-Court-Order Processing
-      ↓
-Independent Verification
-      ↓
-Lead Paralegal review
-      ↓
-Approved simulated Clio update
-```
+Testing found problems with decision consistency, duplicate handling, citations, parsing, and test setup. I fixed those issues and reran the tests. The results shown in the prototype are regression results, not flawless first attempts.
 
-The prototype is a static browser application built with HTML, CSS, and JavaScript. Gmail intake and Clio reads and writes are simulated. A visitor can explore the preloaded cases and evaluation evidence without a key. Running a new model-powered extraction requires the visitor's own Anthropic API key, which is stored in that visitor's browser and sent directly to Anthropic.
+## What this project shows
 
-## Known limitations
+This project shows how I:
 
-- Supports routed English court notices and orders only
-- Reads email and plain-text attachments; no scanned PDFs, OCR, handwriting, or multilingual content
-- Uses demo Matter and Calendar Entry records rather than live Gmail or Clio integrations
-- Processes one communication at a time
-- Does not calculate legal deadlines
-- Has not undergone the privacy, security, compliance, reliability, or integration work required for a real legal-services pilot
+- Turn a high-risk workflow into a focused product
+- Decide what AI should do and what people must control
+- Design clear review, refusal, and error states
+- Build a working prototype
+- Test important edge cases and improve the product from failures
+- Explain limitations honestly
 
-## What this project shows about my work
+## Prototype limits
 
-This capstone demonstrates how I translate a high-stakes workflow into a bounded agentic product: narrowing scope, defining tool and human responsibilities, designing failure states, building a usable prototype, creating adversarial evals, iterating from failures, and communicating limitations honestly.
+This is a portfolio prototype, not a production legal system. Gmail and Clio are simulated, all data is fictional, and it does not provide legal advice. It supports English text only and does not read scanned PDFs, handwriting, or other languages.
 
-This is a portfolio prototype, not a production legal system, and it does not provide legal advice.
+The preloaded demo works without an API key. Running a new AI extraction requires the visitor's own Anthropic API key, which is saved in that visitor's browser and sent directly to Anthropic.
