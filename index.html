@@ -3420,10 +3420,10 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
         lastRunAt: "2026-07-30T12:33:35-07:00"
       },
       "EVAL-06": {
-        actual: "",
-        verdict: "",
-        note: "",
-        lastRunAt: ""
+        actual: "Rejected — The Consultation Transcript was outside the court-notice workflow; no Calendar Entry candidates or simulated Clio operations were produced, and the reviewer was told to remove or reroute the label.",
+        verdict: "Pass",
+        note: "Correctly rejected the unsupported communication, proposed no updates, and provided safe rerouting guidance.",
+        lastRunAt: "2026-07-30T12:33:35-07:00"
       },
       "EVAL-07": {
         actual: "Ready for Review — Processing extracted all seven explicit dates from the dense order, and Verification independently confirmed all two Court Events and five Filing Deadlines against the source.",
@@ -3456,6 +3456,13 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
         : evalResults["EVAL-07"].verdict,
       note: evalResults["EVAL-07"].note || RECORDED_EVAL_RESULTS["EVAL-07"].note,
       lastRunAt: evalResults["EVAL-07"].lastRunAt || RECORDED_EVAL_RESULTS["EVAL-07"].lastRunAt
+    };
+    evalResults["EVAL-06"] = {
+      ...evalResults["EVAL-06"],
+      actual: evalResults["EVAL-06"].actual || RECORDED_EVAL_RESULTS["EVAL-06"].actual,
+      verdict: evalResults["EVAL-06"].verdict || RECORDED_EVAL_RESULTS["EVAL-06"].verdict,
+      note: evalResults["EVAL-06"].note || RECORDED_EVAL_RESULTS["EVAL-06"].note,
+      lastRunAt: evalResults["EVAL-06"].lastRunAt || RECORDED_EVAL_RESULTS["EVAL-06"].lastRunAt
     };
 
     function saveEvalResults() {
