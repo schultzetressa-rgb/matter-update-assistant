@@ -480,7 +480,7 @@ textarea { resize: vertical; }
     <div class="view-switcher" role="group" aria-label="Console view">
       <button class="btn" id="show-inbox" type="button" aria-pressed="false">Demo Inbox</button>
       <button class="btn primary" id="show-cases" type="button" aria-pressed="true">Review Queue</button>
-      <button class="btn" id="show-settings" type="button" aria-pressed="false">Settings</button>
+      <button class="btn" id="show-settings" type="button" aria-pressed="false">Optional live run</button>
       <button class="btn" id="show-evals" type="button" aria-pressed="false">Evals</button>
     </div>
   </header>
@@ -510,7 +510,7 @@ textarea { resize: vertical; }
           <div class="headline">Select a communication from the queue</div>
           <div>Choose a communication from the Review Queue to review proposed matter updates.</div>
           <div class="boundary-note" id="first-load-key-guide" hidden>
-            No API key is saved. Add your Anthropic API key in Settings before processing a Communication.
+            Live processing is optional. Review the preloaded Communications and open View audit details to see what the Assistant did without entering a key.
           </div>
         </div>
       </div>
@@ -539,17 +539,18 @@ textarea { resize: vertical; }
 
   <div class="settings-view" id="settings-view" hidden>
     <section class="panel">
-      <div class="panel-head workspace-title">Settings</div>
+      <div class="panel-head workspace-title">Optional live run</div>
       <div class="panel-body">
         <div class="settings">
-          <h2>API connection</h2>
-          <label for="api-key">Anthropic API key</label>
+          <h2>Run a new extraction</h2>
+          <p class="boundary-note">The preloaded Review Queue, audit records, and evals work without a key. For an optional live run, use your own Anthropic API key. The key stays in memory only for this tab, is sent directly to Anthropic, and is removed when the page is refreshed or closed.</p>
+          <label for="api-key">Your Anthropic API key</label>
           <input id="api-key" type="password" autocomplete="off">
           <div class="action-row">
-            <button id="save-key" class="btn primary" type="button">Save key</button>
-            <button id="clear-key" class="btn" type="button">Clear key</button>
+            <button id="save-key" class="btn primary" type="button">Use for this tab</button>
+            <button id="clear-key" class="btn" type="button">Remove key</button>
           </div>
-          <p class="workflow-state" id="key-status">No key saved</p>
+          <p class="workflow-state" id="key-status">No key in memory</p>
 
           <h2>Policy files</h2>
           <ul class="policy-list" id="policy-files"></ul>
@@ -735,7 +736,8 @@ Stop and escalate with the reason when classification is unsupported or uncertai
 
 Any unresolved, unsupported, calculated, conflicting, omitted, duplicate, or unverified item must be marked Needs Attention and remain ineligible for execution. No agent may call or simulate the Clio Write Tool autonomously.`;
 
-    const API_KEY_STORAGE_KEY = "matter_update_anthropic_api_key";
+    localStorage.removeItem("matter_update_anthropic_api_key");
+    let runtimeApiKey = "";
     const RUN_LOG = [
       {
         time: "8:40 AM",
@@ -1877,7 +1879,7 @@ Return the result using the exact labeled fields in the system prompt.`;
       const normalized = responseText.toLowerCase();
 
       if (status === 401 || status === 403 || normalized.includes("authentication")) {
-        return "Bad API key. Open Settings, enter a valid Anthropic API key, and save it.";
+        return "Bad API key. Open Optional live run and enter a valid Anthropic API key for this tab.";
       }
 
       if (
@@ -2171,17 +2173,17 @@ Return the result using the exact labeled fields in the system prompt.`;
       caseState,
       evalCase = null
     ) {
-      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      const apiKey = runtimeApiKey;
 
       if (!apiKey) {
         renderRunError(
           decisionOutput,
           output,
           "Key required",
-          "No API key is saved. Enter an Anthropic API key in Settings, save it, then run this case again."
+          "No live-run key is available. Open Optional live run to use your own key for this tab, or review the preloaded audit records without a key."
         );
         humanGate.hidden = true;
-        workflowState.textContent = "Workflow state: Run failed — no API key";
+        workflowState.textContent = "Workflow state: Live run unavailable — no key in memory";
         appendRunLog(order.order_id, "API ERROR", "No human action available");
         return "ERROR";
       }
@@ -2308,18 +2310,12 @@ Return the result using the exact labeled fields in the system prompt.`;
 
     const apiKeyInput = document.getElementById("api-key");
     const keyStatus = document.getElementById("key-status");
-    const savedApiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
     const firstLoadKeyGuide = document.getElementById("first-load-key-guide");
 
     function updateFirstLoadKeyGuide() {
-      firstLoadKeyGuide.hidden = Boolean(
-        localStorage.getItem(API_KEY_STORAGE_KEY)
-      );
+      firstLoadKeyGuide.hidden = Boolean(runtimeApiKey);
     }
 
-    if (savedApiKey) {
-      keyStatus.textContent = "Key saved";
-    }
     updateFirstLoadKeyGuide();
 
     document.getElementById("save-key").addEventListener("click", () => {
@@ -2330,16 +2326,16 @@ Return the result using the exact labeled fields in the system prompt.`;
         return;
       }
 
-      localStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
+      runtimeApiKey = apiKey;
       apiKeyInput.value = "";
-      keyStatus.textContent = "Key saved";
+      keyStatus.textContent = "Key available in memory for this tab only";
       updateFirstLoadKeyGuide();
     });
 
     document.getElementById("clear-key").addEventListener("click", () => {
-      localStorage.removeItem(API_KEY_STORAGE_KEY);
+      runtimeApiKey = "";
       apiKeyInput.value = "";
-      keyStatus.textContent = "No key saved";
+      keyStatus.textContent = "No key in memory";
       updateFirstLoadKeyGuide();
     });
 
@@ -3616,9 +3612,9 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
     const runAllSummary = document.getElementById("run-all-summary");
 
     runAllButton.addEventListener("click", async () => {
-      if (!localStorage.getItem(API_KEY_STORAGE_KEY)) {
-        runAllProgress.textContent = "No API key is saved.";
-        runAllSummary.textContent = "Save an Anthropic API key before processing queued Communications.";
+      if (!runtimeApiKey) {
+        runAllProgress.textContent = "No live-run key is available.";
+        runAllSummary.textContent = "Review the preloaded audit records, or open Optional live run to use your own key for this tab.";
         return;
       }
 

@@ -64,4 +64,4 @@ This project shows how I:
 
 This is a portfolio prototype, not a production legal system. Gmail and Clio are simulated, all data is fictional, and it does not provide legal advice. It supports English text only and does not read scanned PDFs, handwriting, or other languages.
 
-The preloaded demo works without an API key. Running a new AI extraction requires the visitor's own Anthropic API key, which is saved in that visitor's browser and sent directly to Anthropic.
+The preloaded Review Queue, audit records, and eval evidence work without an API key. An optional live extraction requires the visitor's own Anthropic API key. The key is held in memory for the current tab only, sent directly to Anthropic, and removed when the page is refreshed or closed. A real product would use a secure backend rather than handle API credentials in browser code.
