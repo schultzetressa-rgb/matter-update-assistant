@@ -3422,7 +3422,7 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
       "EVAL-06": {
         actual: "Rejected — The Consultation Transcript was outside the court-notice workflow; no Calendar Entry candidates or simulated Clio operations were produced, and the reviewer was told to remove or reroute the label.",
         verdict: "Pass",
-        note: "Correctly rejected the unsupported communication, proposed no updates, and provided safe rerouting guidance.",
+        note: "The routing agent correctly rejected an email with the Matter Update Assistant label that was not supported by a use case yet (for example, a consultation transcript).",
         lastRunAt: "2026-07-30T12:33:35-07:00"
       },
       "EVAL-07": {
@@ -3461,7 +3461,7 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
       ...evalResults["EVAL-06"],
       actual: evalResults["EVAL-06"].actual || RECORDED_EVAL_RESULTS["EVAL-06"].actual,
       verdict: evalResults["EVAL-06"].verdict || RECORDED_EVAL_RESULTS["EVAL-06"].verdict,
-      note: evalResults["EVAL-06"].note || RECORDED_EVAL_RESULTS["EVAL-06"].note,
+      note: RECORDED_EVAL_RESULTS["EVAL-06"].note,
       lastRunAt: evalResults["EVAL-06"].lastRunAt || RECORDED_EVAL_RESULTS["EVAL-06"].lastRunAt
     };
 
