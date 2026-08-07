@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1001,
+    "etag": "demo-matter-1001-v1",
+    "display_number": "HC-26-01482",
+    "description": "State v. Rowan Hale",
+    "status": "Open",
+    "client": {"id": 3001, "name": "Rowan Hale", "type": "Person"},
+    "custom_field_values": [{"id": 9001, "field_name": "Court Name", "field_type": "text_line", "value": "Harbor County Superior Court"}]
+  },
+  {
+    "id": 1002,
+    "etag": "demo-matter-1002-v1",
+    "display_number": "CC-26-00871",
+    "description": "People v. Mira Solis",
+    "status": "Open",
+    "client": {"id": 3002, "name": "Mira Solis", "type": "Person"},
+    "custom_field_values": [{"id": 9002, "field_name": "Court Name", "field_type": "text_line", "value": "Cedar County Criminal Court"}]
+  },
+  {
+    "id": 1003,
+    "etag": "demo-matter-1003-v1",
+    "display_number": "JC-26-03119",
+    "description": "State v. Theo Mercer",
+    "status": "Open",
+    "client": {"id": 3003, "name": "Theo Mercer", "type": "Person"},
+    "custom_field_values": [{"id": 9003, "field_name": "Court Name", "field_type": "text_line", "value": "Juniper County Justice Court"}]
+  },
+  {
+    "id": 1004,
+    "etag": "demo-matter-1004-v1",
+    "display_number": "MC-26-04207",
+    "description": "State v. Liana Brooks",
+    "status": "Open",
+    "client": {"id": 3004, "name": "Liana Brooks", "type": "Person"},
+    "custom_field_values": []
+  },
+  {
+    "id": 1005,
+    "etag": "demo-matter-1005-v1",
+    "display_number": "PC-26-01903",
+    "description": "People v. Ivo Chen",
+    "status": "Open",
+    "client": {"id": 3005, "name": "Ivo Chen", "type": "Person"},
+    "custom_field_values": [{"id": 9005, "field_name": "Court Name", "field_type": "text_line", "value": "Pine County Criminal Court"}]
+  },
+  {
+    "id": 1006,
+    "etag": "demo-matter-1006-v1",
+    "display_number": "WM-26-00552",
+    "description": "City v. Nia Farrow",
+    "status": "Open",
+    "client": {"id": 3006, "name": "Nia Farrow", "type": "Person"},
+    "custom_field_values": [{"id": 9006, "field_name": "Court Name", "field_type": "text_line", "value": "Willow Municipal Court"}]
+  },
+  {
+    "id": 1007,
+    "etag": "demo-matter-1007-v1",
+    "display_number": "RC-26-02745",
+    "description": "State v. Asha Venn",
+    "status": "Open",
+    "client": {"id": 3007, "name": "Asha Venn", "type": "Person"},
+    "custom_field_values": [{"id": 9007, "field_name": "Court Name", "field_type": "text_line", "value": "Ridge County Superior Court"}]
+  },
+  {
+    "id": 1008,
+    "etag": "demo-matter-1008-v1",
+    "display_number": "SC-26-01168",
+    "description": "People v. Elio Ward",
+    "status": "Open",
+    "client": {"id": 3008, "name": "Elio Ward", "type": "Person"},
+    "custom_field_values": [{"id": 9008, "field_name": "Court Name", "field_type": "text_line", "value": "Stone County Criminal Court"}]
+  },
+  {
+    "id": 1009,
+    "etag": "demo-matter-1009-v1",
+    "display_number": "BC-26-03614",
+    "description": "State v. Dorian Pike",
+    "status": "Open",
+    "client": {"id": 3009, "name": "Dorian Pike", "type": "Person"},
+    "custom_field_values": [{"id": 9009, "field_name": "Court Name", "field_type": "text_line", "value": "Bay County Justice Court"}]
+  },
+  {
+    "id": 1010,
+    "etag": "demo-matter-1010-v1",
+    "display_number": "OC-26-01690",
+    "description": "State v. Sera Quinn",
+    "status": "Open",
+    "client": {"id": 3010, "name": "Sera Quinn", "type": "Person"},
+    "custom_field_values": [{"id": 9010, "field_name": "Court Name", "field_type": "text_line", "value": "Oak County Superior Court"}]
+  },
+  {
+    "id": 1011,
+    "etag": "demo-matter-1011-v1",
+    "display_number": "MD-26-02231",
+    "description": "People v. Kellan Frost",
+    "status": "Open",
+    "client": {"id": 3011, "name": "Kellan Frost", "type": "Person"},
+    "custom_field_values": [{"id": 9011, "field_name": "Court Name", "field_type": "text_line", "value": "Meadow County Criminal Court"}]
+  },
+  {
+    "id": 1012,
+    "etag": "demo-matter-1012-v1",
+    "display_number": "SV-26-00974",
+    "description": "State v. Zora Bell",
+    "status": "Closed",
+    "client": {"id": 3012, "name": "Zora Bell", "type": "Person"},
+    "custom_field_values": [{"id": 9012, "field_name": "Court Name", "field_type": "text_line", "value": "Silver County Superior Court"}]
+  },
+  {
+    "id": 1013,
+    "etag": "demo-matter-1013-v1",
+    "display_number": "CY-26-01306",
+    "description": "People v. Orin Vale",
+    "status": "Open",
+    "client": {"id": 3013, "name": "Orin Vale", "type": "Person"},
+    "custom_field_values": [{"id": 9013, "field_name": "Court Name", "field_type": "text_line", "value": "Cypress County Criminal Court"}]
+  },
+  {
+    "id": 1014,
+    "etag": "demo-matter-1014-v1",
+    "display_number": "JR-2026-114",
+    "description": "Petra Wynn — Criminal Defense",
+    "status": "Open",
+    "client": {"id": 3014, "name": "Petra Wynn", "type": "Person"},
+    "custom_field_values": [
+      {"id": 9014, "field_name": "Court Name", "field_type": "text_line", "value": "Elm County Justice Court"},
+      {"id": 9114, "field_name": "Court Case Number", "field_type": "text_line", "value": "EC-26-02808"}
+    ]
+  },
+  {
+    "id": 1015,
+    "etag": "demo-matter-1015-v1",
+    "display_number": "LC-26-04117",
+    "description": "People v. Liora Nash",
+    "status": "Open",
+    "client": {"id": 3015, "name": "Liora Nash", "type": "Person"},
+    "custom_field_values": [
+      {"id": 9015, "field_name": "Court Name", "field_type": "text_line", "value": "Lake County Superior Court"}
+    ]
+  }
+]

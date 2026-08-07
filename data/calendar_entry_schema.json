@@ -1,0 +1,7 @@
+{
+  "schema_name": "Demo Clio Calendar Entry Candidate",
+  "required_fields": ["candidate_id","matter_id","event_type","summary","date","time","all_day","court_or_location","exact_citation","source_verification_status","matter_link_status","duplicate_check_status","status"],
+  "event_types": ["Court Event","Filing Deadline"],
+  "status_values": ["Ready for Review","Needs Attention","Excluded"],
+  "execution_rule": "A candidate is execution-eligible only after independent verification passes, all Needs Attention issues are resolved or excluded, and the Lead Paralegal approves it."
+}

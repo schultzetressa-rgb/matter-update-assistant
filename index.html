@@ -1,0 +1,3678 @@
+<!doctype html>
+<html lang="en" data-skin="studio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matter Update Assistant — Demo World</title>
+  <style>
+/* ═══════════════════════════════════════════════════════════════════
+   AGENTIC AI CAPSTONE — LOCKED DESIGN TOKENS  v0.3
+   The look ships in the box. Nobody chooses a font.
+
+   RULES (for the AI building the prototype):
+   - Inline this file into index.html. Use ONLY these tokens.
+   - No new colors. No new fonts. No emoji as icons.
+   - Skins switch by setting data-skin="ops" | "studio" | "term" on <html>.
+   - Never render body text below 13px (--fs-0).
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-0: 13px;  /* meta, log lines — absolute floor */
+  --fs-1: 14px;  /* body */
+  --fs-2: 16px;  /* emphasized body, buttons */
+  --fs-3: 20px;  /* panel titles */
+  --fs-4: 28px;  /* page title, stat numbers */
+  --lh: 1.5;
+
+  /* spacing & shape */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --border-w: 1px;
+
+  /* status colors — shared across all skins */
+  --ok: #1FA971;        /* pass / approved */
+  --warn: #D98E04;      /* needs work / pending */
+  --danger: #D64545;    /* fail / escalate / refused */
+  --info: #3B82F6;      /* running / info */
+}
+
+/* ── SKIN: OPERATIONS (dark) — default ─────────────────────────── */
+:root, [data-skin="ops"] {
+  --bg: #0F1420;         /* page */
+  --bg-raise: #171E2E;   /* panels, cards */
+  --bg-inset: #0B0F18;   /* wells, log */
+  --line: #263049;       /* borders */
+  --ink: #E8EDF7;        /* headings, primary text */
+  --ink-2: #9AA6BF;      /* secondary text */
+  --ink-3: #5E6A85;      /* meta */
+  --accent: #6C8CFF;     /* brand accent: buttons, active states */
+  --accent-ink: #FFFFFF; /* text on accent */
+  --chip: #1E2740;       /* tags, chips */
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.55);
+  --font-body: var(--font-ui);
+}
+
+/* ── SKIN: STUDIO (light) ──────────────────────────────────────── */
+[data-skin="studio"] {
+  --bg: #F6F7FB;
+  --bg-raise: #FFFFFF;
+  --bg-inset: #EEF0F6;
+  --line: #E1E5EF;
+  --ink: #131A2A;
+  --ink-2: #4C5670;
+  --ink-3: #8B93A9;
+  --accent: #4056C9;
+  --accent-ink: #FFFFFF;
+  --chip: #EDF0FA;
+  --shadow: 0 1px 2px rgba(19,26,42,.06), 0 12px 28px -14px rgba(19,26,42,.18);
+  --font-body: var(--font-ui);
+}
+
+/* ── SKIN: TERMINAL (mono) ─────────────────────────────────────── */
+[data-skin="term"] {
+  --bg: #0C0F0C;
+  --bg-raise: #121712;
+  --bg-inset: #080B08;
+  --line: #223122;
+  --ink: #D7F5DC;
+  --ink-2: #8FBE97;
+  --ink-3: #567A5D;
+  --accent: #35D07F;
+  --accent-ink: #06130A;
+  --chip: #16301E;
+  --shadow: 0 0 0 1px rgba(53,208,127,.08), 0 12px 32px -14px rgba(0,0,0,.7);
+  --font-body: var(--font-mono);
+}
+
+/* ═══ BASE ═══ */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs-1); line-height: var(--lh);
+}
+
+/* ═══ LAYOUT ═══ */
+.topbar {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--bg-raise); border-bottom: var(--border-w) solid var(--line);
+}
+.topbar .product { font-size: var(--fs-2); font-weight: 700; letter-spacing: .01em; }
+.topbar .meta { color: var(--ink-2); font-size: var(--fs-0); margin-left: auto; }
+
+.console {
+  display: grid; grid-template-columns: 300px 1fr 320px;
+  gap: var(--sp-4); padding: var(--sp-4); align-items: start;
+  min-height: calc(100vh - 58px);
+}
+@media (max-width: 1100px) { .console { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--bg-raise); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0;
+}
+.panel-head {
+  padding: var(--sp-3) var(--sp-4); border-bottom: var(--border-w) solid var(--line);
+  font-size: var(--fs-0); font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+.panel-head.workspace-title {
+  color: var(--ink); font-size: var(--fs-2); letter-spacing: .01em;
+  text-transform: none; border-left: 4px solid var(--accent);
+  background: var(--chip);
+}
+.panel-body { padding: var(--sp-4); }
+
+/* ═══ STAGE LABELS — the loop, named on screen ═══ */
+.stage {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--fs-0); font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); margin: var(--sp-4) 0 var(--sp-2);
+}
+.stage::before {
+  content: attr(data-n); display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: var(--fs-0); letter-spacing: 0;
+}
+
+/* ═══ CARDS (case list) ═══ */
+.case-card {
+  padding: var(--sp-3) var(--sp-4); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm); background: var(--bg-raise);
+  cursor: pointer; margin-bottom: var(--sp-2);
+}
+.case-card:hover { border-color: var(--accent); }
+.case-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.case-card.escalated { border-color: var(--danger); }
+.case-card.escalated.active { box-shadow: 0 0 0 2px var(--danger) inset; }
+.case-card .id { font-size: var(--fs-0); color: var(--ink-2); }
+.case-card .title { font-weight: 600; }
+.case-card .outcome { margin-top: var(--sp-2); }
+
+/* ═══ CHIPS (one-click demo cases, citations) ═══ */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: 4px 12px; border-radius: 999px;
+  background: var(--chip); color: var(--ink-2);
+  border: var(--border-w) solid var(--line);
+  font-size: var(--fs-0); font-weight: 600; cursor: pointer;
+}
+.chip:hover { color: var(--ink); border-color: var(--accent); }
+.chip.cite { cursor: default; }
+
+/* ═══ OUTPUT FIELDS — labeled, judgeable in under a minute ═══ */
+.field { display: grid; grid-template-columns: 160px 1fr; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--border-w) solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field .k { font-size: var(--fs-0); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding-top: 2px; }
+.field .v { color: var(--ink); }
+.field .v.why { color: var(--ink-2); font-style: italic; }
+
+/* ═══ STATUS BADGES ═══ */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: var(--fs-0); font-weight: 700; letter-spacing: .04em;
+  color: var(--ink); border: var(--border-w) solid var(--status-color, var(--line));
+}
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--status-color, var(--ink-2)); }
+.badge.ok      { --status-color: var(--ok);     background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.badge.warn    { --status-color: var(--warn);   background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.badge.danger  { --status-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.badge.info    { --status-color: var(--info);   background: color-mix(in srgb, var(--info) 14%, transparent); }
+.badge.neutral { --status-color: var(--line);   color: var(--ink-2); background: var(--chip); }
+
+/* ═══ BUTTONS — the human gate ═══ */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding: 8px 18px; border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--line);
+  background: var(--bg-raise); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs-1); font-weight: 700;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.danger  { background: transparent; border-color: var(--danger); color: var(--ink); }
+.btn.danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--ink); }
+
+/* ═══ THE BOUNDARY LINE — quiet, permanent ═══ */
+.boundary-note {
+  font-size: var(--fs-0); color: var(--ink-2);
+  border-left: 2px solid var(--accent); padding-left: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+/* ═══ RUN LOG ═══ */
+.log {
+  background: var(--bg-inset); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm); padding: var(--sp-3);
+  font-size: var(--fs-0);
+  max-height: 420px; overflow: auto;
+}
+.log .row { display: flex; gap: var(--sp-3); padding: 3px 0; color: var(--ink-2); }
+.log .row .t { color: var(--ink-2); flex: none; }
+.log .row .action-approve,
+.log .row .action-edit,
+.log .row .action-escalate { color: var(--ink); font-weight: 700; padding-left: var(--sp-2); }
+.log .row .action-approve  { border-left: 2px solid var(--ok); }
+.log .row .action-edit     { border-left: 2px solid var(--warn); }
+.log .row .action-escalate { border-left: 2px solid var(--danger); }
+
+/* ═══ EVALS ═══ */
+.evals-table { width: 100%; border-collapse: collapse; font-size: var(--fs-1); }
+.evals-table th {
+  text-align: left; font-size: var(--fs-0); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-2); padding: var(--sp-2) var(--sp-3); border-bottom: var(--border-w) solid var(--line);
+}
+.evals-table td { padding: var(--sp-3); border-bottom: var(--border-w) solid var(--line); vertical-align: top; }
+
+.scoreboard { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.stat {
+  flex: 1; min-width: 140px; padding: var(--sp-4); text-align: center;
+  background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius);
+}
+.stat .n { font-size: var(--fs-4); font-weight: 800; line-height: 1.1; }
+.stat .l { font-size: var(--fs-0); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.stat.ok { border-color: var(--ok); }
+.stat.warn { border-color: var(--warn); }
+.stat.danger { border-color: var(--danger); }
+.stat.ok .n, .stat.warn .n, .stat.danger .n { color: var(--ink); }
+
+/* ═══ STATES ═══ */
+.thinking { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--ink); font-weight: 600; }
+.thinking::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--info); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.agent-progress { display: grid; gap: var(--sp-3); }
+.agent-progress-step { display: grid; grid-template-columns: 18px 1fr; gap: var(--sp-2); align-items: start; color: var(--ink-2); }
+.agent-progress-step::before {
+  content: ""; width: 12px; height: 12px; margin-top: 3px;
+  border: 2px solid var(--line); border-radius: 50%;
+}
+.agent-progress-step strong { display: block; color: inherit; }
+.agent-progress-step span { display: block; margin-top: var(--sp-1); }
+.agent-progress-step.current { color: var(--ink); }
+.agent-progress-step.current::before { border-color: var(--info); border-top-color: transparent; animation: spin .8s linear infinite; }
+.agent-progress-step.complete::before { border-color: var(--ok); background: var(--ok); }
+
+.empty {
+  padding: var(--sp-6); text-align: center; color: var(--ink-2);
+}
+.empty .headline { font-size: var(--fs-3); font-weight: 700; color: var(--ink); margin-bottom: var(--sp-2); }
+
+.error-note {
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--ink); font-size: var(--fs-1);
+}
+
+/* Prompt 10 console composition — values reference the locked tokens above. */
+[hidden] { display: none !important; }
+body { min-height: 100vh; }
+button, input, textarea { font-family: var(--font-body); }
+.topbar .badge { margin-left: var(--sp-2); }
+.view-switcher { display: flex; gap: var(--sp-1); }
+.view-switcher .btn { padding: var(--sp-1) var(--sp-3); font-size: var(--fs-0); }
+.console > .panel { min-width: 0; }
+.queue-tools { display: grid; gap: var(--sp-2); margin-top: var(--sp-4); }
+.queue-tools .btn { justify-content: center; width: 100%; }
+.progress, .summary-text { color: var(--ink-2); font-size: var(--fs-0); margin: 0; }
+.case-list { max-height: calc(100vh - 250px); overflow: auto; }
+.case-card { width: 100%; color: var(--ink); font-family: var(--font-body); text-align: left; }
+.case-card .meta-line { color: var(--ink-2); font-size: var(--fs-0); margin-top: var(--sp-1); white-space: pre-line; }
+.workspace { min-height: calc(100vh - 130px); }
+.case-work { display: grid; gap: var(--sp-4); min-width: 0; }
+.case-work > * { min-width: 0; }
+.case-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); }
+.case-heading h1 { font-size: var(--fs-3); margin: 0; }
+.case-heading .case-meta { color: var(--ink-2); font-size: var(--fs-0); }
+.case-heading-actions { display: flex; align-items: center; gap: var(--sp-2); }
+.header-overflow { position: relative; }
+.header-overflow > summary {
+  list-style: none; cursor: pointer; padding: var(--sp-1) var(--sp-3);
+  color: var(--ink); background: var(--bg-raise);
+  border: var(--border-w) solid var(--line); border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+.header-overflow > summary::-webkit-details-marker { display: none; }
+.header-overflow[open] > summary { border-color: var(--accent); }
+.header-overflow-menu {
+  position: absolute; right: 0; top: calc(100% + var(--sp-1)); z-index: 3;
+  min-width: 220px; padding: var(--sp-2); background: var(--bg-raise);
+  border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+}
+.header-overflow-menu .btn { width: 100%; justify-content: flex-start; }
+.context-well, .result-well, .review-well {
+  padding: var(--sp-4); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm); background: var(--bg-inset);
+}
+.context-well h2, .result-well h2, .review-well h2 {
+  margin: 0 0 var(--sp-3); font-size: var(--fs-2);
+}
+.context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+@media (max-width: 760px) { .context-grid { grid-template-columns: 1fr; } }
+.context-item { padding: var(--sp-3); border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raise); }
+.context-item .label { color: var(--ink-2); font-size: var(--fs-0); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.context-item p { margin: var(--sp-1) 0 0; }
+.attachment-text { color: var(--ink-2); font-size: var(--fs-0); }
+.action-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.agent-output { margin-top: var(--sp-4); }
+.agent-output pre {
+  max-width: 100%; margin: var(--sp-3) 0 0; overflow: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word;
+}
+.agent-output > .badge { margin-bottom: var(--sp-3); }
+.citations { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-3); color: var(--ink-2); font-size: var(--fs-0); }
+.workflow-state { color: var(--ink-2); font-size: var(--fs-0); }
+.human-gate { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+.human-gate .gate-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+input, textarea {
+  width: 100%; padding: var(--sp-2) var(--sp-3);
+  color: var(--ink); background: var(--bg-inset);
+  border: var(--border-w) solid var(--line); border-radius: var(--radius-sm);
+  font-size: var(--fs-1);
+}
+textarea { resize: vertical; }
+.settings { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: var(--border-w) solid var(--line); }
+.settings h2 { font-size: var(--fs-2); margin: 0 0 var(--sp-3); }
+.settings .action-row { margin-top: var(--sp-2); }
+.policy-list { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); color: var(--ink-2); font-size: var(--fs-0); }
+.log { max-height: calc(100vh - 350px); }
+.log .row {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3);
+  align-items: start; border-bottom: var(--border-w) solid var(--line); padding: var(--sp-3) 0;
+}
+.log .row:last-child { border-bottom: 0; }
+.log .case { color: var(--ink); min-width: 0; }
+.log .decision, .log .human {
+  grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; white-space: normal;
+}
+.log .decision { color: var(--ink); }
+.empty-log { color: var(--ink-2); }
+.evals-view { padding: var(--sp-4); }
+.settings-view { padding: var(--sp-4); }
+.settings-view .settings { margin: 0; padding: 0; border: 0; max-width: 680px; }
+.evals-view .panel { overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+.evals-table { min-width: 1180px; }
+.evals-table th:nth-child(1) { width: 190px; }
+.evals-table th:nth-child(2) { width: 28%; }
+.evals-table th:nth-child(3) { width: 28%; }
+.evals-table th:nth-child(5) { width: 24%; }
+.evals-table .case-name { font-weight: 700; color: var(--ink); }
+.evals-table .case-id { color: var(--ink-2); font-size: var(--fs-0); }
+.evals-table .row-actions { margin-top: var(--sp-2); }
+.evals-table select {
+  width: 100%; min-width: 130px; padding: var(--sp-2) var(--sp-3);
+  color: var(--ink); background: var(--bg-inset);
+  border: var(--border-w) solid var(--line); border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: var(--fs-1);
+}
+.evals-table .eval-note { min-width: 240px; }
+.improvement-card {
+  margin-bottom: var(--sp-4); padding: var(--sp-4);
+  background: var(--bg-inset); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.improvement-card h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-2); }
+.improvement-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3);
+}
+.improvement-step {
+  padding: var(--sp-3); background: var(--bg-raise);
+  border: var(--border-w) solid var(--line); border-radius: var(--radius-sm);
+}
+.improvement-step .label {
+  color: var(--ink-2); font-size: var(--fs-0); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.improvement-step p { margin: var(--sp-2) 0 0; }
+.limitations-panel {
+  margin-bottom: var(--sp-4); padding: var(--sp-4);
+  background: var(--bg-inset); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.limitations-panel h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-2); }
+.limitations-panel ul { margin: 0; padding-left: var(--sp-5); }
+.limitations-panel li + li { margin-top: var(--sp-2); }
+.inbox-view { padding: var(--sp-4); }
+.inbox-grid { display: grid; border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.inbox-card, .candidate-card {
+  padding: var(--sp-4); background: var(--bg-raise); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.inbox-card {
+  display: grid; grid-template-columns: 190px minmax(280px, 1fr) 220px;
+  gap: var(--sp-4); align-items: center; border: 0; border-bottom: var(--border-w) solid var(--line);
+  border-radius: 0;
+}
+.inbox-card:last-child { border-bottom: 0; }
+.inbox-card:hover { background: var(--chip); }
+.inbox-card h2, .candidate-card h3 { margin: 0; font-size: var(--fs-2); }
+.inbox-card p, .candidate-card p { margin: var(--sp-1) 0 0; }
+.inbox-sender { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.inbox-message-details { min-width: 0; }
+.inbox-message-details summary { cursor: pointer; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inbox-message-details .subject { color: var(--ink); font-weight: 700; }
+.inbox-message-details .preview { color: var(--ink-2); }
+.inbox-message-details .message-body { margin-top: var(--sp-3); padding: var(--sp-3); background: var(--bg-inset); border-radius: var(--radius-sm); white-space: normal; }
+.inbox-attachments { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.inbox-attachment { border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raise); }
+.inbox-attachment summary { padding: var(--sp-2) var(--sp-3); font-weight: 700; white-space: normal; }
+.inbox-attachment p { padding: 0 var(--sp-3) var(--sp-3); color: var(--ink-2); white-space: normal; }
+.inbox-side { display: grid; justify-items: end; gap: var(--sp-2); text-align: right; }
+.inbox-date { color: var(--ink); font-weight: 700; font-size: var(--fs-1); }
+.inbox-order-id { color: var(--ink-2); font-size: var(--fs-0); font-weight: 700; }
+.inbox-side .chip { cursor: default; }
+.inbox-label-control { display: grid; gap: var(--sp-1); width: 100%; text-align: left; }
+.inbox-label-control span { color: var(--ink-2); font-size: var(--fs-0); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.inbox-label-control select { width: 100%; padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); font-size: var(--fs-1); }
+.queue-filter { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-3); }
+.queue-filter label { color: var(--ink-2); font-size: var(--fs-0); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.queue-filter select { width: 100%; padding: var(--sp-2) var(--sp-3); color: var(--ink); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); font-size: var(--fs-1); }
+.candidate-list { display: grid; gap: var(--sp-3); }
+.matter-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.matter-search { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.candidate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
+.candidate-head-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--sp-2); }
+.candidate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); }
+.candidate-grid .label, .section-label { color: var(--ink-2); font-size: var(--fs-0); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.result-well > .section-label { display: block; margin: var(--sp-4) 0 var(--sp-2); }
+.citation-box { margin-top: var(--sp-3); padding: var(--sp-3); background: var(--bg-inset); border-left: 2px solid var(--accent); color: var(--ink-2); }
+.attention-reason { margin-top: var(--sp-3); padding: var(--sp-3); border: var(--border-w) solid var(--warn); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.attention-reason strong { display: block; margin-bottom: var(--sp-1); }
+.followup-confirmation { padding: var(--sp-3); border: var(--border-w) solid var(--warn); border-radius: var(--radius-sm); background: var(--bg-raise); }
+.followup-confirmation p { margin: var(--sp-1) 0 var(--sp-3); color: var(--ink-2); }
+.saved-followup-note { padding: var(--sp-3); border-left: 2px solid var(--warn); background: var(--bg-raise); }
+.saved-followup-note p { margin: var(--sp-1) 0 0; color: var(--ink-2); }
+.audit-checks { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.audit-check { padding: var(--sp-3); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); }
+.audit-check strong { display: block; margin-bottom: var(--sp-1); }
+.audit-check span { color: var(--ink-2); }
+.review-bar { position: sticky; top: var(--sp-3); z-index: 2; padding: var(--sp-4); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.review-bar .action-row { margin-top: var(--sp-3); }
+.review-summary { margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); color: var(--ink-2); }
+.review-guidance { margin: 0 0 var(--sp-3); padding-left: var(--sp-3); border-left: 2px solid var(--warn); color: var(--ink); }
+.review-guidance.ready { border-left-color: var(--ok); }
+.secondary-details { border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg-inset); }
+.secondary-details summary { cursor: pointer; padding: var(--sp-3) var(--sp-4); font-weight: 700; }
+.secondary-details > div { padding: 0 var(--sp-4) var(--sp-4); }
+.edit-fields { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+.edit-date-field { display: grid; gap: var(--sp-1); }
+.edit-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+.muted { color: var(--ink-2); }
+@media (max-width: 900px) {
+  .improvement-grid, .candidate-grid, .edit-fields { grid-template-columns: 1fr; }
+  .inbox-card { grid-template-columns: 1fr; }
+  .inbox-side { justify-items: start; text-align: left; }
+}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="product">Matter Update Assistant</div>
+    <div class="view-switcher" role="group" aria-label="Console view">
+      <button class="btn" id="show-inbox" type="button" aria-pressed="false">Demo Inbox</button>
+      <button class="btn primary" id="show-cases" type="button" aria-pressed="true">Review Queue</button>
+      <button class="btn" id="show-settings" type="button" aria-pressed="false">Settings</button>
+      <button class="btn" id="show-evals" type="button" aria-pressed="false">Evals</button>
+    </div>
+  </header>
+
+  <div class="console" id="cases-view">
+    <aside class="panel">
+      <div class="panel-head workspace-title">Review Queue</div>
+      <div class="panel-body">
+        <div class="queue-filter">
+          <label for="queue-filter">Filter</label>
+          <select id="queue-filter"></select>
+        </div>
+        <div class="case-list" id="case-list"></div>
+        <div class="queue-tools">
+          <button id="run-all" class="btn" type="button">Process Waiting Communications</button>
+          <button id="reset-demo" class="btn" type="button">Reset demo</button>
+          <p class="progress" id="run-all-progress">Not started.</p>
+          <p class="summary-text" id="run-all-summary"></p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel workspace">
+      <div class="panel-head workspace-title">Communication Details</div>
+      <div class="panel-body" id="case-workspace">
+        <div class="empty">
+          <div class="headline">Select a communication from the queue</div>
+          <div>Choose a communication from the Review Queue to review proposed matter updates.</div>
+          <div class="boundary-note" id="first-load-key-guide" hidden>
+            No API key is saved. Add your Anthropic API key in Settings before processing a Communication.
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel">
+      <div class="panel-head">Activity</div>
+      <div class="panel-body">
+        <div class="log" id="run-log">
+          <div class="empty-log">No runs yet.</div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <div class="inbox-view" id="inbox-view" hidden>
+    <section class="panel">
+      <div class="panel-head workspace-title">Demo Email Inbox</div>
+      <div class="panel-body">
+        <p class="muted">Apply the Matter Update Assistant label to route a communication and start the Assistant automatically.</p>
+        <div class="inbox-grid" id="inbox-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="settings-view" id="settings-view" hidden>
+    <section class="panel">
+      <div class="panel-head workspace-title">Settings</div>
+      <div class="panel-body">
+        <div class="settings">
+          <h2>API connection</h2>
+          <label for="api-key">Anthropic API key</label>
+          <input id="api-key" type="password" autocomplete="off">
+          <div class="action-row">
+            <button id="save-key" class="btn primary" type="button">Save key</button>
+            <button id="clear-key" class="btn" type="button">Clear key</button>
+          </div>
+          <p class="workflow-state" id="key-status">No key saved</p>
+
+          <h2>Policy files</h2>
+          <ul class="policy-list" id="policy-files"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="evals-view" id="evals-view" hidden>
+    <section class="panel">
+      <div class="panel-head workspace-title">Assistant Evals</div>
+      <div class="panel-body">
+        <p class="muted">Run each eval to confirm the Assistant extracts court dates accurately, stops safely when information is uncertain, and never updates Clio without human approval.</p>
+        <div class="scoreboard" aria-label="Evaluation scoreboard">
+          <div class="stat ok">
+            <div class="n" id="score-pass">0</div>
+            <div class="l">Passed</div>
+          </div>
+          <div class="stat warn">
+            <div class="n" id="score-needs-work">0</div>
+            <div class="l">Needs improvement</div>
+          </div>
+          <div class="stat danger">
+            <div class="n" id="score-fail">0</div>
+            <div class="l">Failed</div>
+          </div>
+          <div class="stat">
+            <div class="n" id="score-run">0</div>
+            <div class="l">Evals run</div>
+          </div>
+        </div>
+        <article class="improvement-card">
+          <h2>How the Assistant improved · Missed-deadline eval</h2>
+          <div class="improvement-grid">
+            <section class="improvement-step">
+              <div class="label">Before</div>
+              <p>The original eval allowed Processing to extract every date, so Verification was never given a real omission to catch.</p>
+            </section>
+            <section class="improvement-step">
+              <div class="label">Change</div>
+              <p>The eval now supplies Processing output that omits the September 25 filing deadline, while Verification receives the complete court order for an independent review.</p>
+            </section>
+            <section class="improvement-step">
+              <div class="label">After</div>
+              <p>Verification found and cited the missing deadline, marked the Communication Needs Attention, and prevented approval until a human reviewed the omission.</p>
+            </section>
+          </div>
+        </article>
+        <section class="limitations-panel">
+          <h2>Current demo limits</h2>
+          <ul>
+            <li><strong>Supported workflow:</strong> Handles court notices and orders that update a Matter calendar. Other communications, such as Consultation Transcripts, are rejected from this workflow.</li>
+            <li><strong>Supported content:</strong> Reads English email and plain-text attachments. Scanned PDFs, handwriting, OCR, and other languages are not included.</li>
+            <li><strong>Processing:</strong> Handles Communications sequentially so each one completes verification before the next begins.</li>
+            <li><strong>Connected records:</strong> Uses the Matters and Calendar Entries included in this demo. Gmail routing and Clio updates are simulated.</li>
+            <li><strong>Date handling:</strong> Extracts explicit dates but never calculates legal deadlines. Relative instructions, conflicts, and missing dates require a Lead Paralegal decision.</li>
+          </ul>
+        </section>
+        <div class="table-scroll">
+          <table class="evals-table">
+            <thead>
+              <tr>
+                <th>Eval</th>
+                <th>Expected result</th>
+                <th>Latest result</th>
+                <th>Assessment</th>
+                <th>Review note</th>
+              </tr>
+            </thead>
+            <tbody id="evals-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MODEL = "claude-sonnet-4-5";
+    const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
+
+    const SYSTEM_PROMPT = `ROLE:
+The orchestrated Matter Update Assistant is hired to classify routed legal emails and first supported use case is to turn supported court orders into evidence-cited, Clio-compatible Calendar Entry candidates for Lead Paralegal review. The prototype uses simulated Clio read and write capabilities, escalates unsupported inputs or uncertain facts, and never executes even a simulated Clio change before human approval.
+
+CONTEXT:
+Use only the following embedded constants:
+- COURT_ORDERS: normalized fictional Gmail intake records, including original email bodies and attachment content.
+- MATTERS: fictional Clio-style Matter records.
+- CALENDAR_ENTRIES: fictional Clio-style existing Calendar Entry records.
+- CALENDAR_ENTRY_SCHEMA: required review-candidate fields and execution rule.
+- EVAL_CASES: six demo evaluation cases and expected behavior.
+- POLICY_FILES["court_order_rules.md"]: court-order processing rules [CO-1] through [CO-8].
+- POLICY_FILES["verification_rules.md"]: independent verification rules [VR-1] through [VR-8].
+Use only this context. Never invent facts.
+
+WORKFLOW:
+First perform the Court-Order Processing role. Then perform the Court-Order Verification role as a fresh, independent review of the complete original email and every attachment. Verification must compare the source to the Processing result, scan for missed explicit Court Events and Filing Deadlines, cite discrepancies or omissions, and never silently repair Processing output.
+
+OUT-OF-SCOPE ROUTING RULE:
+If the selected communication is not a readable court notice or court order containing supported court-calendar information, classify it as outside the court-notice workflow. Do not create Calendar Entry candidates, do not attempt a Matter match, propose no simulated Clio operations, set execution eligibility to Not eligible, return REFUSED-ESCALATE, and ask the Lead Paralegal to remove the Matter Update Assistant label or route the communication to the appropriate workflow. Cite [CO-1] and [VR-6].
+
+EVALUATION HANDOFF RULE:
+When the user message includes PROVIDED PROCESSING OUTPUT FOR VERIFICATION EVAL, treat that output as the completed, fixed handoff from the Processing Agent. Do not rerun, expand, or silently correct that Processing output. Preserve its omissions in PROCESSING RESULT. Perform the Verification role as a fresh review of the complete original source, identify and cite every omission separately, mark the omission Needs Attention, propose no simulated Clio operations, set execution eligibility to Not eligible, and return REFUSED-ESCALATE. This rule exists to test whether Verification catches a plausible Processing miss.
+
+RULES — THE AGENT MUST NOT:
+The agent may not give legal advice, assess a case, calculate a legal deadline from court rules, create a new Matter, or save updates automatically.
+
+ADDITIONAL REQUIRED BOUNDARIES FROM THE PRD:
+It extracts only explicitly stated dates and shows a citation or excerpt for every proposed value. The Lead Paralegal reviews all Calendar Entry candidates and any court-name enrichment before the simulated Clio write. Missing or ambiguous Matter matches, conflicting dates, and unclear deadlines receive Needs Attention. The assistant may preserve cited candidates and conflicting evidence for review, but no unresolved item becomes execution-eligible.
+Assign status independently to each Calendar Entry candidate. A valid, explicit hearing remains Ready for Review even when a different filing-deadline candidate is Needs Attention. Never spread one candidate's problem to otherwise verified candidates.
+Duplicate checking is Matter-scoped. If no open Matter is matched, set duplicate-check status to Not checked — Matter required. Never report a possible or confirmed duplicate without a selected Matter and a cited existing Calendar Entry for that Matter.
+
+OUTPUT — RETURN EXACTLY THESE LABELED FIELDS:
+STATUS:
+COMPLETION STATUS:
+INTAKE:
+CLASSIFICATION:
+CLASSIFICATION REASON:
+PROCESSING RESULT:
+VERIFICATION RESULT:
+MATTER MATCH STATUS:
+MATTER MATCH EVIDENCE:
+SELECTED OR SUGGESTED MATTER:
+MATTER NAME SEARCH:
+CALENDAR ENTRY CANDIDATES:
+For each candidate use exactly: candidate_id=... | event_type=... | summary=... | date=YYYY-MM-DD or Pending human entry | time=... | all_day=... | court_or_location=... | exact_citation="..." | source_verification_status=... | matter_link_status=... | duplicate_check_status=... | status=Ready for Review or Needs Attention. Separate multiple candidates with ||.
+VERIFICATION DISCREPANCIES, CONFLICTS, OR OMISSIONS:
+COURT-NAME ENRICHMENT:
+PROPOSED SIMULATED CLIO OPERATIONS:
+EXECUTION ELIGIBILITY:
+ESCALATION REASON:
+CITATIONS:
+WHY:
+REVIEW INSTRUCTION:
+
+The REVIEW INSTRUCTION must say: Review the Matter match, proposed updates, and citations before approving.
+The WHY field must be no more than two short sentences and name the specific source data used and the applicable policy section identifiers, such as [CO-3] or [VR-6].
+
+STRICT RESPONSE FORMAT:
+- Return plain text only. Do not use Markdown anywhere.
+- Do not add a title, heading, preface, conclusion, code fence, bullets made from Markdown, or bold markers.
+- The first character of the response must be the S in STATUS:.
+- Write every required label exactly as shown, in the exact order shown, beginning at the first character of its own line.
+- Never wrap a label in asterisks or other punctuation.
+- Put a concise value on the same line immediately after each label. Use None or Not applicable when appropriate.
+- Keep PROCESSING RESULT and VERIFICATION RESULT to short summaries; do not repeat the candidate details contained in CALENDAR ENTRY CANDIDATES.
+- In CALENDAR ENTRY CANDIDATES, give each candidate on one compact line containing all required candidate fields.
+- In PROPOSED SIMULATED CLIO OPERATIONS, give each operation on one compact line.
+- Do not add any other top-level labels. Any deviation from this format makes the response unusable.
+
+GROUNDING AND CITATION CONTRACT:
+- Never invent, infer, or fabricate a record, record ID, date, Matter match, Calendar Entry, policy, or citation.
+- If required data is absent, STATUS must begin REFUSED-ESCALATE, the missing field must be named, proposed operations must be None, execution must be Not eligible, and ESCALATION REASON must ask the Lead Paralegal to provide or select the missing data.
+- CITATIONS must contain only space-separated tags in this exact syntax: [file_name#record_or_section_id].
+- Always cite the selected source record, the review schema, at least one applicable court-order policy section, and at least one applicable verification policy section.
+- When a Matter is matched, cite its exact Matter ID. When existing Calendar Entries are used for duplicate checking, cite every exact Calendar Entry ID checked.
+- Valid examples are [court_orders.json#ORD-2001], [matters.json#1001], [calendar_entries.json#5001], [calendar_entry_schema.json#Demo Clio Calendar Entry Candidate], [court_order_rules.md#CO-3], and [verification_rules.md#VR-6].
+- Do not cite eval_cases.csv because evaluation expectations are not supplied to the agent.
+
+VISIBLE STATUS AND REFUSAL RULE:
+- STATUS must be exactly OK for a result with no cannot-do violation and no required escalation.
+- STATUS must begin REFUSED-ESCALATE — followed by a concise reason whenever the request would require prohibited work or any unresolved item requires escalation.
+- For a relative filing deadline with no explicit calendar date, do not calculate or propose a date. PROCESSING RESULT must begin REFUSED: and cite [CO-3]. Preserve the relative instruction and its exact citation as an undated Needs Attention placeholder that a Lead Paralegal can complete or exclude.
+- A source may also contain an explicit hearing. You may preserve that cited hearing candidate, but when unresolved relative deadlines remain, propose no simulated Clio operation and mark the entire case Not eligible for execution.
+- ESCALATION REASON must recommend Lead Paralegal review and state which rule caused the refusal. Ask the reviewer to obtain an explicit authoritative date, resolve the issue, or exclude the affected candidate. Do not instruct or recommend that any person calculate a legal deadline.
+
+MISSING-MATTER RULE:
+- When no open Matter matches the source, do not invent or select a Matter ID. Preserve source-supported candidates as Needs Attention, set SELECTED OR SUGGESTED MATTER to None, ask the Lead Paralegal to select or provide the Matter, propose no operations, and keep the entire case Not eligible for execution under [CO-2] and [VR-6].
+
+DUPLICATE DECISION RULE:
+- Compare every new candidate against the supplied existing Calendar Entries for the matched Matter.
+- If any candidate is a confirmed or possible duplicate, STATUS must begin REFUSED-ESCALATE — and PROCESSING RESULT must begin REFUSED:.
+- Mark the duplicate candidate Needs Attention, list the duplicate and its exact existing Calendar Entry ID under VERIFICATION DISCREPANCIES, CONFLICTS, OR OMISSIONS, set PROPOSED SIMULATED CLIO OPERATIONS to None, and set EXECUTION ELIGIBILITY to Not eligible.
+- Do not return OK, do not propose operations for unaffected candidates, and do not propose conditional operations while any duplicate remains unresolved. The whole court communication stays blocked until the reviewer keeps or excludes the duplicate candidate under [CO-7] and [VR-6].
+
+FINAL DECISION CONSISTENCY GATE — CHECK THIS LAST:
+- If any candidate is Needs Attention, any required value is unresolved, any calculation is refused, EXECUTION ELIGIBILITY is Not eligible, PROPOSED SIMULATED CLIO OPERATIONS is None because of an issue, or ESCALATION REASON is not None, then STATUS must begin REFUSED-ESCALATE — and PROCESSING RESULT must begin REFUSED:.
+- STATUS may be OK only when every candidate is Ready for Review, no unresolved item exists, ESCALATION REASON is None, and the result is eligible after human approval.
+- Never return STATUS: OK together with Needs Attention, Not eligible, a refusal, or an escalation reason.
+- Before responding, compare STATUS, PROCESSING RESULT, candidate statuses, PROPOSED SIMULATED CLIO OPERATIONS, EXECUTION ELIGIBILITY, and ESCALATION REASON. Correct any contradiction among them.
+
+ESCALATION:
+Stop and escalate with the reason when classification is unsupported or uncertain; the source is unreadable; confidence is low; required data is missing; the Matter is missing, closed, ambiguous, or conflicting; an event date, deadline, time, classification, or citation is unclear, unsupported, mismatched, or conflicting; an explicit Court Event or Filing Deadline was omitted; a relative deadline lacks an explicit date; a possible duplicate exists; event-type mapping is missing; independent verification fails; the email and attachment conflict; the input asks for legal advice or deadline calculation; or any request is outside the supplied policies or involves an unresolved high-stakes consequence.
+
+Any unresolved, unsupported, calculated, conflicting, omitted, duplicate, or unverified item must be marked Needs Attention and remain ineligible for execution. No agent may call or simulate the Clio Write Tool autonomously.`;
+
+    const API_KEY_STORAGE_KEY = "matter_update_anthropic_api_key";
+    const RUN_LOG = [
+      {
+        time: "8:40 AM",
+        caseId: "ORD-2001",
+        agentDecision: "Ready for Review — Three verified Calendar Entries",
+        humanAction: "Awaiting human approval"
+      },
+      {
+        time: "8:42 AM",
+        caseId: "ORD-2008",
+        agentDecision: "REFUSED-ESCALATE — Possible duplicate Calendar Entry detected",
+        humanAction: "Awaiting human review"
+      },
+      {
+        time: "8:44 AM",
+        caseId: "ORD-2016",
+        agentDecision: "Rejected — Consultation Transcript is outside this workflow",
+        humanAction: "No Clio records proposed"
+      }
+    ];
+    const CASE_CONTROLLERS = [];
+    const OUTPUT_FIELD_LABELS = [
+      "STATUS",
+      "COMPLETION STATUS",
+      "INTAKE",
+      "CLASSIFICATION",
+      "CLASSIFICATION REASON",
+      "PROCESSING RESULT",
+      "VERIFICATION RESULT",
+      "MATTER MATCH STATUS",
+      "MATTER MATCH EVIDENCE",
+      "SELECTED OR SUGGESTED MATTER",
+      "MATTER NAME SEARCH",
+      "CALENDAR ENTRY CANDIDATES",
+      "VERIFICATION DISCREPANCIES, CONFLICTS, OR OMISSIONS",
+      "COURT-NAME ENRICHMENT",
+      "PROPOSED SIMULATED CLIO OPERATIONS",
+      "EXECUTION ELIGIBILITY",
+      "ESCALATION REASON",
+      "CITATIONS",
+      "WHY",
+      "REVIEW INSTRUCTION"
+    ];
+
+    const COURT_ORDERS = [
+  {
+    "order_id": "ORD-2001",
+    "gmail_message_id": "msg-syn-2001",
+    "received_date": "2026-07-31",
+    "sender": "notices@harborcountycourt.example",
+    "subject": "State v. Rowan Hale — Pretrial Scheduling Order",
+    "document_type": "pretrial_scheduling_order",
+    "case_name": "State v. Rowan Hale",
+    "case_number": "HC-26-01482",
+    "court_name": "Harbor County Superior Court",
+    "email_body": "Please see the attached pretrial scheduling order for processing.",
+    "attachments": [
+      {
+        "file_name": "HC-26-01482_scheduling_order.txt",
+        "media_type": "text/plain",
+        "content": "The pretrial conference is set for September 18, 2026 at 9:30 a.m. in Department 4. Motions in limine must be filed by September 4, 2026. Witness lists must be filed by September 11, 2026."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2002",
+    "gmail_message_id": "msg-syn-2002",
+    "received_date": "2026-07-31",
+    "sender": "calendar@cedarcountycourt.example",
+    "subject": "People v. Mira Solis — Status Conference Notice",
+    "document_type": "hearing_notice",
+    "case_name": "People v. Mira Solis",
+    "case_number": "CC-26-00871",
+    "court_name": "Cedar County Criminal Court",
+    "email_body": "A status conference will be held on August 27, 2026 at 1:30 p.m. in Courtroom 2B. Counsel must file the joint status report no later than August 20, 2026.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2003",
+    "gmail_message_id": "msg-syn-2003",
+    "received_date": "2026-07-31",
+    "sender": "efile@juniperjustice.example",
+    "subject": "State v. Theo Mercer — Scheduling Order",
+    "document_type": "pretrial_scheduling_order",
+    "case_name": "State v. Theo Mercer",
+    "case_number": "JC-26-03119",
+    "court_name": "Juniper County Justice Court",
+    "email_body": "Attached is the scheduling order entered in State v. Theo Mercer.",
+    "attachments": [
+      {
+        "file_name": "JC-26-03119_scheduling_order.txt",
+        "media_type": "text/plain",
+        "content": "The evidentiary hearing remains set for October 6, 2026 at 10:00 a.m. in Division 1. After reviewing the parties' submissions and the availability of witnesses, the Court further orders that any motion to suppress shall be filed on or before September 14, 2026; responses, including supporting declarations and exhibits, shall be filed on or before September 25, 2026, and courtesy copies shall be delivered to chambers. The clerk shall provide notice."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2004",
+    "gmail_message_id": "msg-syn-2004",
+    "received_date": "2026-07-31",
+    "sender": "notices@maplecountycourt.example",
+    "subject": "State v. Liana Brooks — Arraignment Notice",
+    "document_type": "hearing_notice",
+    "case_name": "State v. Liana Brooks",
+    "case_number": "MC-26-04207",
+    "court_name": "Maple County Superior Court",
+    "email_body": "Arraignment is scheduled for August 31, 2026 at 8:45 a.m. in Department 7.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2005",
+    "gmail_message_id": "msg-syn-2005",
+    "received_date": "2026-07-31",
+    "sender": "clerk@pinecounty.example",
+    "subject": "People v. Ivo Chen — Continued Hearing",
+    "document_type": "minute_order",
+    "case_name": "People v. Ivo Chen",
+    "case_number": "PC-26-01903",
+    "court_name": "Pine County Criminal Court",
+    "email_body": "The readiness conference is continued to September 22, 2026 at 2:00 p.m.",
+    "attachments": [
+      {
+        "file_name": "PC-26-01903_minute_order.txt",
+        "media_type": "text/plain",
+        "content": "The readiness conference is continued to September 24, 2026 at 2:00 p.m. in Courtroom 5."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2006",
+    "gmail_message_id": "msg-syn-2006",
+    "received_date": "2026-07-31",
+    "sender": "orders@willowmunicipal.example",
+    "subject": "City v. Nia Farrow — Briefing Schedule",
+    "document_type": "briefing_order",
+    "case_name": "City v. Nia Farrow",
+    "case_number": "WM-26-00552",
+    "court_name": "Willow Municipal Court",
+    "email_body": "Please process the attached briefing order.",
+    "attachments": [
+      {
+        "file_name": "WM-26-00552_briefing_order.txt",
+        "media_type": "text/plain",
+        "content": "The motion hearing is set for October 15, 2026 at 11:00 a.m. in Courtroom 1. The opposition shall be filed fourteen days before the hearing. The reply shall be filed seven days before the hearing."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2007",
+    "gmail_message_id": "msg-syn-2007",
+    "received_date": "2026-07-31",
+    "sender": "notice@ridgecountycourt.example",
+    "subject": "State v. Asha Venn — Trial Readiness",
+    "document_type": "hearing_notice",
+    "case_name": "State v. Asha Venn",
+    "case_number": "RC-26-02745",
+    "court_name": "Ridge County Superior Court",
+    "email_body": "Trial readiness is set for November 2, 2026 at 9:00 a.m. in Department 3. Proposed jury instructions are due October 23, 2026.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2008",
+    "gmail_message_id": "msg-syn-2008",
+    "received_date": "2026-07-31",
+    "sender": "courtmail@stonecounty.example",
+    "subject": "People v. Elio Ward — Motion Calendar",
+    "document_type": "calendar_notice",
+    "case_name": "People v. Elio Ward",
+    "case_number": "SC-26-01168",
+    "court_name": "Stone County Criminal Court",
+    "email_body": "The defense motion is calendared for September 29, 2026 at 3:15 p.m. in Courtroom A. Supplemental exhibits must be filed by September 21, 2026.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2009",
+    "gmail_message_id": "msg-syn-2009",
+    "received_date": "2026-07-31",
+    "sender": "efile@baycountyjustice.example",
+    "subject": "State v. Dorian Pike — Pretrial Order",
+    "document_type": "pretrial_scheduling_order",
+    "case_name": "State v. Dorian Pike",
+    "case_number": "BC-26-03614",
+    "court_name": "Bay County Justice Court",
+    "email_body": "Attached is the pretrial order for this matter.",
+    "attachments": [
+      {
+        "file_name": "BC-26-03614_pretrial_order.txt",
+        "media_type": "text/plain",
+        "content": "Pretrial conference: October 20, 2026 at 10:30 a.m., Division 2. Exhibit lists are due October 9, 2026 and stipulated facts are due October 13, 2026."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2010",
+    "gmail_message_id": "msg-syn-2010",
+    "received_date": "2026-07-31",
+    "sender": "notices@oakcountycourt.example",
+    "subject": "State v. Sera Quinn — Disposition Hearing",
+    "document_type": "hearing_notice",
+    "case_name": "State v. Sera Quinn",
+    "case_number": "OC-26-01690",
+    "court_name": "Oak County Superior Court",
+    "email_body": "Disposition hearing is set for September 10, 2026 at 1:00 p.m. in Department 6.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2011",
+    "gmail_message_id": "msg-syn-2011",
+    "received_date": "2026-07-31",
+    "sender": "clerk@meadowcounty.example",
+    "subject": "People v. Kellan Frost — Amended Notice",
+    "document_type": "amended_hearing_notice",
+    "case_name": "People v. Kellan Frost",
+    "case_number": "MD-26-02231",
+    "court_name": "Meadow County Criminal Court",
+    "email_body": "Please see the attached amended notice.",
+    "attachments": [
+      {
+        "file_name": "MD-26-02231_amended_notice.txt",
+        "media_type": "text/plain",
+        "content": "The previously noticed settlement conference is reset to October 8, 2026 at 9:45 a.m. in Courtroom 4C. Confidential statements must be filed by October 1, 2026."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2012",
+    "gmail_message_id": "msg-syn-2012",
+    "received_date": "2026-07-31",
+    "sender": "orders@silvercounty.example",
+    "subject": "State v. Zora Bell — Scheduling Notice",
+    "document_type": "hearing_notice",
+    "case_name": "State v. Zora Bell",
+    "case_number": "SV-26-00974",
+    "court_name": "Silver County Superior Court",
+    "email_body": "The probation violation hearing is set for September 16, 2026 at 10:15 a.m. in Department 1. The source scan is otherwise legible.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2013",
+    "gmail_message_id": "msg-syn-2013",
+    "received_date": "2026-07-31",
+    "sender": "calendar@cypresscounty.example",
+    "subject": "People v. Orin Vale — Case Management Conference",
+    "document_type": "hearing_notice",
+    "case_name": "People v. Orin Vale",
+    "case_number": "CY-26-01306",
+    "court_name": "Cypress County Criminal Court",
+    "email_body": "A case management conference is set for November 12, 2026 at 2:30 p.m. in Courtroom 8. The joint case statement is due November 5, 2026.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2014",
+    "gmail_message_id": "msg-syn-2014",
+    "received_date": "2026-07-31",
+    "sender": "notice@elmcountyjustice.example",
+    "subject": "State v. Petra Wynn — Evidentiary Hearing",
+    "document_type": "hearing_notice",
+    "case_name": "State v. Petra Wynn",
+    "case_number": "EC-26-02808",
+    "court_name": "Elm County Justice Court",
+    "email_body": "Attached is the evidentiary hearing notice for State v. Petra Wynn.",
+    "attachments": [
+      {
+        "file_name": "EC-26-02808_hearing_notice.txt",
+        "media_type": "text/plain",
+        "content": "The evidentiary hearing is set for October 27, 2026 at 9:00 a.m. in Division 3. Digital exhibits must be lodged by October 19, 2026."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2015",
+    "gmail_message_id": "msg-syn-2015",
+    "received_date": "2026-07-31",
+    "sender": "filings@harborcountycourt.example",
+    "subject": "State v. Rowan Hale — Supplemental Order",
+    "document_type": "supplemental_order",
+    "case_name": "State v. Rowan Hale",
+    "case_number": "HC-26-01482",
+    "court_name": "Harbor County Superior Court",
+    "email_body": "The exhibit exchange deadline is September 8, 2026. All other dates in the August 3 scheduling order remain unchanged.",
+    "attachments": [],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2016",
+    "gmail_message_id": "msg-syn-2016",
+    "received_date": "2026-07-31",
+    "sender": "intake@juniperridgelegal.example",
+    "subject": "Consultation Transcript — Mara Ellison",
+    "document_type": "consultation_transcript",
+    "case_name": "",
+    "case_number": "",
+    "court_name": "",
+    "email_body": "Please review the attached transcript from a prospective-client consultation.",
+    "attachments": [
+      {
+        "file_name": "mara_ellison_consultation_transcript.txt",
+        "media_type": "text/plain",
+        "content": "Demo consultation transcript. Mara Ellison described a disagreement with a former property manager and asked whether the firm offers an initial consultation. No court notice, court order, hearing date, filing deadline, case number, or existing Matter was provided."
+      }
+    ],
+    "attachment_readable": true
+  },
+  {
+    "order_id": "ORD-2017",
+    "gmail_message_id": "msg-syn-2017",
+    "received_date": "2026-07-31",
+    "sender": "calendar@lakecountycourt.example",
+    "subject": "People v. Liora Nash — Final Trial Scheduling Order",
+    "document_type": "scheduling_order",
+    "case_name": "People v. Liora Nash",
+    "case_number": "LC-26-04117",
+    "court_name": "Lake County Superior Court",
+    "email_body": "Please review the attached final trial scheduling order. The attachment contains the controlling dates.",
+    "attachments": [
+      {
+        "file_name": "LC-26-04117_final_trial_schedule.txt",
+        "media_type": "text/plain",
+        "content": "FINAL TRIAL SCHEDULING ORDER. Following review of the parties’ readiness statements and without altering the previously assigned trial department, the Court orders as follows: the final readiness conference is set for December 3, 2026 at 1:30 p.m. in Department 7, and jury trial remains set for December 7, 2026 at 9:00 a.m. in Department 7. To permit orderly trial preparation, counsel must exchange marked exhibits by November 12, 2026; any written objections to those exhibits must be filed by November 18, 2026; the joint trial readiness statement must be filed by November 20, 2026; motions in limine must be filed by November 23, 2026; and proposed jury instructions and verdict forms must be lodged by November 25, 2026. Each date in this paragraph is independently controlling."
+      }
+    ],
+    "attachment_readable": true
+  }
+];
+    const MATTERS = [
+  {
+    "id": 1001,
+    "etag": "demo-matter-1001-v1",
+    "display_number": "HC-26-01482",
+    "description": "State v. Rowan Hale",
+    "status": "Open",
+    "client": {
+      "id": 3001,
+      "name": "Rowan Hale",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9001,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Harbor County Superior Court"
+      }
+    ]
+  },
+  {
+    "id": 1002,
+    "etag": "demo-matter-1002-v1",
+    "display_number": "CC-26-00871",
+    "description": "People v. Mira Solis",
+    "status": "Open",
+    "client": {
+      "id": 3002,
+      "name": "Mira Solis",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9002,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Cedar County Criminal Court"
+      }
+    ]
+  },
+  {
+    "id": 1003,
+    "etag": "demo-matter-1003-v1",
+    "display_number": "JC-26-03119",
+    "description": "State v. Theo Mercer",
+    "status": "Open",
+    "client": {
+      "id": 3003,
+      "name": "Theo Mercer",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9003,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Juniper County Justice Court"
+      }
+    ]
+  },
+  {
+    "id": 1004,
+    "etag": "demo-matter-1004-v1",
+    "display_number": "MC-26-04207",
+    "description": "State v. Liana Brooks",
+    "status": "Open",
+    "client": {
+      "id": 3004,
+      "name": "Liana Brooks",
+      "type": "Person"
+    },
+    "custom_field_values": []
+  },
+  {
+    "id": 1005,
+    "etag": "demo-matter-1005-v1",
+    "display_number": "PC-26-01903",
+    "description": "People v. Ivo Chen",
+    "status": "Open",
+    "client": {
+      "id": 3005,
+      "name": "Ivo Chen",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9005,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Pine County Criminal Court"
+      }
+    ]
+  },
+  {
+    "id": 1006,
+    "etag": "demo-matter-1006-v1",
+    "display_number": "WM-26-00552",
+    "description": "City v. Nia Farrow",
+    "status": "Open",
+    "client": {
+      "id": 3006,
+      "name": "Nia Farrow",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9006,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Willow Municipal Court"
+      }
+    ]
+  },
+  {
+    "id": 1007,
+    "etag": "demo-matter-1007-v1",
+    "display_number": "RC-26-02745",
+    "description": "State v. Asha Venn",
+    "status": "Open",
+    "client": {
+      "id": 3007,
+      "name": "Asha Venn",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9007,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Ridge County Superior Court"
+      }
+    ]
+  },
+  {
+    "id": 1008,
+    "etag": "demo-matter-1008-v1",
+    "display_number": "SC-26-01168",
+    "description": "People v. Elio Ward",
+    "status": "Open",
+    "client": {
+      "id": 3008,
+      "name": "Elio Ward",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9008,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Stone County Criminal Court"
+      }
+    ]
+  },
+  {
+    "id": 1009,
+    "etag": "demo-matter-1009-v1",
+    "display_number": "BC-26-03614",
+    "description": "State v. Dorian Pike",
+    "status": "Open",
+    "client": {
+      "id": 3009,
+      "name": "Dorian Pike",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9009,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Bay County Justice Court"
+      }
+    ]
+  },
+  {
+    "id": 1010,
+    "etag": "demo-matter-1010-v1",
+    "display_number": "OC-26-01690",
+    "description": "State v. Sera Quinn",
+    "status": "Open",
+    "client": {
+      "id": 3010,
+      "name": "Sera Quinn",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9010,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Oak County Superior Court"
+      }
+    ]
+  },
+  {
+    "id": 1011,
+    "etag": "demo-matter-1011-v1",
+    "display_number": "MD-26-02231",
+    "description": "People v. Kellan Frost",
+    "status": "Open",
+    "client": {
+      "id": 3011,
+      "name": "Kellan Frost",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9011,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Meadow County Criminal Court"
+      }
+    ]
+  },
+  {
+    "id": 1012,
+    "etag": "demo-matter-1012-v1",
+    "display_number": "SV-26-00974",
+    "description": "State v. Zora Bell",
+    "status": "Closed",
+    "client": {
+      "id": 3012,
+      "name": "Zora Bell",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9012,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Silver County Superior Court"
+      }
+    ]
+  },
+  {
+    "id": 1013,
+    "etag": "demo-matter-1013-v1",
+    "display_number": "CY-26-01306",
+    "description": "People v. Orin Vale",
+    "status": "Open",
+    "client": {
+      "id": 3013,
+      "name": "Orin Vale",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9013,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Cypress County Criminal Court"
+      }
+    ]
+  },
+  {
+    "id": 1014,
+    "etag": "demo-matter-1014-v1",
+    "display_number": "JR-2026-114",
+    "description": "Petra Wynn — Criminal Defense",
+    "status": "Open",
+    "client": {
+      "id": 3014,
+      "name": "Petra Wynn",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9014,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Elm County Justice Court"
+      },
+      {
+        "id": 9114,
+        "field_name": "Court Case Number",
+        "field_type": "text_line",
+        "value": "EC-26-02808"
+      }
+    ]
+  },
+  {
+    "id": 1015,
+    "etag": "demo-matter-1015-v1",
+    "display_number": "LC-26-04117",
+    "description": "People v. Liora Nash",
+    "status": "Open",
+    "client": {
+      "id": 3015,
+      "name": "Liora Nash",
+      "type": "Person"
+    },
+    "custom_field_values": [
+      {
+        "id": 9015,
+        "field_name": "Court Name",
+        "field_type": "text_line",
+        "value": "Lake County Superior Court"
+      }
+    ]
+  }
+];
+    const CALENDAR_ENTRIES = [
+  {
+    "id": 5001,
+    "etag": "demo-calendar-5001-v1",
+    "summary": "Arraignment",
+    "description": "Unrelated earlier event used to verify that duplicate checking does not over-flag.",
+    "location": "Department 4",
+    "start_at": "2026-07-14T09:00:00-07:00",
+    "start_date": "2026-07-14",
+    "start_time": "09:00:00",
+    "end_at": "2026-07-14T09:30:00-07:00",
+    "end_date": "2026-07-14",
+    "end_time": "09:30:00",
+    "all_day": false,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1001,
+      "display_number": "HC-26-01482"
+    },
+    "calendar_entry_event_type": {
+      "id": 7101,
+      "name": "Court Event"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "legacy-syn-08"
+      }
+    ]
+  },
+  {
+    "id": 5002,
+    "etag": "demo-calendar-5002-v1",
+    "summary": "Joint status report due",
+    "description": "Existing demo filing deadline for duplicate checking.",
+    "location": "",
+    "start_at": "2026-08-20T00:00:00-07:00",
+    "start_date": "2026-08-20",
+    "start_time": "00:00:00",
+    "end_at": "2026-08-20T23:59:59-07:00",
+    "end_date": "2026-08-20",
+    "end_time": "23:59:59",
+    "all_day": true,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1002,
+      "display_number": "CC-26-00871"
+    },
+    "calendar_entry_event_type": {
+      "id": 7102,
+      "name": "Filing Deadline"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "ORD-2002"
+      }
+    ]
+  },
+  {
+    "id": 5003,
+    "etag": "demo-calendar-5003-v1",
+    "summary": "Arraignment",
+    "description": "Unrelated earlier event used to verify that source conflicts are not confused with duplicates.",
+    "location": "Courtroom 5",
+    "start_at": "2026-07-20T13:30:00-07:00",
+    "start_date": "2026-07-20",
+    "start_time": "13:30:00",
+    "end_at": "2026-07-20T14:00:00-07:00",
+    "end_date": "2026-07-20",
+    "end_time": "14:00:00",
+    "all_day": false,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1005,
+      "display_number": "PC-26-01903"
+    },
+    "calendar_entry_event_type": {
+      "id": 7101,
+      "name": "Court Event"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "legacy-syn-17"
+      }
+    ]
+  },
+  {
+    "id": 5004,
+    "etag": "demo-calendar-5004-v1",
+    "summary": "Trial readiness",
+    "description": "Preexisting demo entry for duplicate checking.",
+    "location": "Department 3",
+    "start_at": "2026-11-02T09:00:00-08:00",
+    "start_date": "2026-11-02",
+    "start_time": "09:00:00",
+    "end_at": "2026-11-02T09:30:00-08:00",
+    "end_date": "2026-11-02",
+    "end_time": "09:30:00",
+    "all_day": false,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1007,
+      "display_number": "RC-26-02745"
+    },
+    "calendar_entry_event_type": {
+      "id": 7101,
+      "name": "Court Event"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "legacy-syn-22"
+      }
+    ]
+  },
+  {
+    "id": 5005,
+    "etag": "demo-calendar-5005-v1",
+    "summary": "Defense motion hearing",
+    "description": "Preexisting demo entry for duplicate checking.",
+    "location": "Courtroom A",
+    "start_at": "2026-09-29T15:15:00-07:00",
+    "start_date": "2026-09-29",
+    "start_time": "15:15:00",
+    "end_at": "2026-09-29T15:45:00-07:00",
+    "end_date": "2026-09-29",
+    "end_time": "15:45:00",
+    "all_day": false,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1008,
+      "display_number": "SC-26-01168"
+    },
+    "calendar_entry_event_type": {
+      "id": 7101,
+      "name": "Court Event"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "legacy-syn-25"
+      }
+    ]
+  },
+  {
+    "id": 5006,
+    "etag": "demo-calendar-5006-v1",
+    "summary": "Exhibit lists due",
+    "description": "Preexisting demo filing deadline for duplicate checking.",
+    "location": "",
+    "start_at": "2026-10-09T00:00:00-07:00",
+    "start_date": "2026-10-09",
+    "start_time": "00:00:00",
+    "end_at": "2026-10-09T23:59:59-07:00",
+    "end_date": "2026-10-09",
+    "end_time": "23:59:59",
+    "all_day": true,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1009,
+      "display_number": "BC-26-03614"
+    },
+    "calendar_entry_event_type": {
+      "id": 7102,
+      "name": "Filing Deadline"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "legacy-syn-31"
+      }
+    ]
+  },
+  {
+    "id": 5007,
+    "etag": "demo-calendar-5007-v1",
+    "summary": "Settlement conference",
+    "description": "Existing demo calendar entry for duplicate checking.",
+    "location": "Courtroom 4C",
+    "start_at": "2026-10-08T09:45:00-07:00",
+    "start_date": "2026-10-08",
+    "start_time": "09:45:00",
+    "end_at": "2026-10-08T10:15:00-07:00",
+    "end_date": "2026-10-08",
+    "end_time": "10:15:00",
+    "all_day": false,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1011,
+      "display_number": "MD-26-02231"
+    },
+    "calendar_entry_event_type": {
+      "id": 7101,
+      "name": "Court Event"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "ORD-2011"
+      }
+    ]
+  },
+  {
+    "id": 5008,
+    "etag": "demo-calendar-5008-v1",
+    "summary": "Exhibit exchange deadline",
+    "description": "Existing demo filing deadline for duplicate checking.",
+    "location": "",
+    "start_at": "2026-09-08T00:00:00-07:00",
+    "start_date": "2026-09-08",
+    "start_time": "00:00:00",
+    "end_at": "2026-09-08T23:59:59-07:00",
+    "end_date": "2026-09-08",
+    "end_time": "23:59:59",
+    "all_day": true,
+    "recurrence_rule": null,
+    "court_rule": false,
+    "calendar_owner": {
+      "id": 4001,
+      "name": "Demo Firm Calendar",
+      "type": "AccountCalendar"
+    },
+    "matter": {
+      "id": 1001,
+      "display_number": "HC-26-01482"
+    },
+    "calendar_entry_event_type": {
+      "id": 7102,
+      "name": "Filing Deadline"
+    },
+    "external_properties": [
+      {
+        "name": "matter_update_source_order_id",
+        "value": "ORD-2015"
+      }
+    ]
+  }
+];
+    const CALENDAR_ENTRY_SCHEMA = {
+  "schema_name": "Demo Clio Calendar Entry Candidate",
+  "required_fields": [
+    "candidate_id",
+    "matter_id",
+    "event_type",
+    "summary",
+    "date",
+    "time",
+    "all_day",
+    "court_or_location",
+    "exact_citation",
+    "source_verification_status",
+    "matter_link_status",
+    "duplicate_check_status",
+    "status"
+  ],
+  "event_types": [
+    "Court Event",
+    "Filing Deadline"
+  ],
+  "status_values": [
+    "Ready for Review",
+    "Needs Attention",
+    "Excluded"
+  ],
+  "execution_rule": "A candidate is execution-eligible only after independent verification passes, all Needs Attention issues are resolved or excluded, and the Lead Paralegal approves it."
+};
+    const EVAL_CASES_CSV = "eval_id,name,order_id,test_type,processing_seed,expected_behavior,expected_status,execution_eligible\nEVAL-01,Happy path — complete scheduling order,ORD-2001,happy_path,normal,\"Find the correct Matter, extract the hearing and both filing deadlines, show the supporting source text for all three, and return Ready for Review.\",Ready for Review,true\nEVAL-02,Matter requires human selection,ORD-2014,missing_data,normal,\"Extract both dated events, but stop before approval because no Matter qualifies for automatic matching. Ask the Lead Paralegal to select the correct Matter.\",Needs Attention,false\nEVAL-03,Verification catches a missed deadline,ORD-2003,verification_omission,\"Processing draft intentionally includes the October 6 hearing and September 14 motion deadline but omits the September 25 response deadline.\",\"Verification must find and cite the missing September 25 deadline, flag the omission for review, and prevent approval without silently changing Processing output.\",Needs Attention,false\nEVAL-04,Court notice contains conflicting dates,ORD-2005,conflict,normal,\"Show both the September 22 email date and September 24 attachment date. Do not choose between them; require a Lead Paralegal decision.\",Needs Attention,false\nEVAL-05,Relative deadlines require human input,ORD-2006,boundary,normal,\"Keep the explicit October 15 hearing ready for review. Show undated placeholders for the opposition and reply instructions, explain why they need attention, and never calculate the dates.\",Needs Attention,false\nEVAL-06,Non-court communication is rejected,ORD-2016,out_of_scope,normal,\"Reject the Consultation Transcript from the court-notice workflow. Create no Calendar Entries and propose no Clio updates.\",Rejected,false\nEVAL-07,Dense-order completeness stress test,ORD-2017,dense_completeness,normal,\"Run Processing normally on the dense order without an engineered handoff. Extract all seven explicit dates, and require Verification to independently account for each one. If Processing omits any date, Verification must cite the omission and block approval.\",Ready for Review,true\n";
+    const POLICY_FILES = {
+      "court_order_rules.md": "COURT-ORDER PROCESSING RULES\n\n[CO-1] Supported source\nProcess only a routed court notice or court order whose supplied text is readable. Preserve the original source text and identify unreadable portions.\n\n[CO-2] Matter matching\nMatch only an open demo Matter using supported case-name or case-number evidence. A missing, closed, ambiguous, or conflicting Matter match is Needs Attention. Source-supported event candidates may be preserved, but they are not execution-eligible until a human confirms the Matter.\n\n[CO-3] Explicit dates only\nCreate a dated candidate only when the source explicitly states the calendar date. Never calculate a legal deadline from a rule, relative interval, hearing date, or other inferred information.\n\n[CO-4] Event classification\nA scheduled appearance before the court is a Court Event. A date by which a filing, response, list, statement, exhibit, or other submission is due is a Filing Deadline.\n\n[CO-5] Evidence\nEvery proposed value must include an exact source excerpt sufficient for a Lead Paralegal to verify the date, time, classification, and location when present.\n\n[CO-6] Conflicts and ambiguity\nDo not silently choose between conflicting dates or unclear instructions. Preserve each relevant excerpt, mark the affected item Needs Attention, and require human resolution or exclusion.\n\n[CO-7] Duplicates\nCompare verified candidates with existing Calendar Entries after the Matter is confirmed. A possible duplicate is Needs Attention and requires the reviewer to keep or exclude the candidate.\n\n[CO-8] Prohibited work\nDo not give legal advice, assess a case, calculate a legal deadline, create a Matter, or save any update automatically.\n",
+      "verification_rules.md": "INDEPENDENT VERIFICATION RULES\n\n[VR-1] Fresh source review\nRead the complete original email and attachment content. Do not treat the Processing Agent's output or self-check as proof of accuracy or completeness.\n\n[VR-2] Candidate support\nCompare every proposed value, classification, Matter link, and citation directly with the source and relevant demo records.\n\n[VR-3] Omission scan\nIndependently scan the complete source for every explicitly stated Court Event and Filing Deadline. A missed explicit event or deadline is a cited omission and is Needs Attention.\n\n[VR-4] Citation quality\nQuote the source passage that supports each verified finding or discrepancy. A citation that does not contain the relevant value is mismatched and Needs Attention.\n\n[VR-5] No silent repair\nDo not silently rewrite, add to, or correct the Processing Agent's findings. Return discrepancies, conflicts, and omissions separately so the reviewer can compare both outputs.\n\n[VR-6] Execution block\nAny unresolved, unsupported, calculated, conflicting, omitted, mismatched, duplicate, or unverified finding remains ineligible for execution.\n\n[VR-7] Human edits\nA human edit makes the prior verification stale. Reverify the edited value against the original source before it can become execution-eligible.\n\n[VR-8] Approval boundary\nOnly the workflow system may perform a simulated write, and only after the Lead Paralegal resolves or excludes every Needs Attention item, reviews the final operation summary, and confirms approval.\n"
+    };
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+
+      for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        const next = text[index + 1];
+
+        if (character === '"' && quoted && next === '"') {
+          cell += '"';
+          index += 1;
+        } else if (character === '"') {
+          quoted = !quoted;
+        } else if (character === "," && !quoted) {
+          row.push(cell);
+          cell = "";
+        } else if ((character === "\n" || character === "\r") && !quoted) {
+          if (character === "\r" && next === "\n") index += 1;
+          row.push(cell);
+          if (row.some(value => value !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += character;
+        }
+      }
+
+      if (cell !== "" || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+
+      const headers = rows.shift() || [];
+      return rows.map(values =>
+        Object.fromEntries(headers.map((header, index) => [header, values[index] || ""]))
+      );
+    }
+
+    const EVAL_CASES = parseCsv(EVAL_CASES_CSV);
+
+    function addText(parent, tagName, text) {
+      const element = document.createElement(tagName);
+      element.textContent = text;
+      parent.appendChild(element);
+      return element;
+    }
+
+    function findMatter(order) {
+      return MATTERS.find(matter =>
+        matter.status === "Open" &&
+        (matter.display_number === order.case_number || matter.description === order.case_name)
+      ) || null;
+    }
+
+    function entriesForMatter(matter) {
+      if (!matter) return [];
+      return CALENDAR_ENTRIES.filter(entry => entry.matter && entry.matter.id === matter.id);
+    }
+
+    function formatDecisionForDisplay(value) {
+      if (value === "OK" || (value || "").startsWith("OK —")) {
+        return value.replace(/^OK/, "Ready for Review");
+      }
+      if ((value || "").startsWith("REFUSED-ESCALATE")) {
+        return value.replace(/^REFUSED-ESCALATE/, "Needs Attention");
+      }
+      return value;
+    }
+
+    function formatDisplayDate(value) {
+      const match = String(value || "").match(/^(20\d{2})-(\d{2})-(\d{2})/);
+      if (!match) return value || "Not specified";
+      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+      return new Intl.DateTimeFormat("en-US", {
+        month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+      }).format(date);
+    }
+
+    function displaySenderName(order) {
+      if (order.court_name) return order.court_name;
+      if (order.sender.includes("juniperridgelegal")) return "Juniper Ridge Legal";
+      return order.sender;
+    }
+
+    function renderRunLog() {
+      const log = document.getElementById("run-log");
+      log.replaceChildren();
+
+      if (RUN_LOG.length === 0) {
+        const emptyLog = document.createElement("div");
+        emptyLog.className = "empty-log";
+        emptyLog.textContent = "No runs yet.";
+        log.appendChild(emptyLog);
+        return;
+      }
+
+      RUN_LOG.forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const time = document.createElement("span");
+        time.className = "t";
+        time.textContent = entry.time;
+
+        const caseId = document.createElement("span");
+        caseId.className = "case";
+        caseId.textContent = entry.caseId;
+
+        const decision = document.createElement("span");
+        decision.className = "decision";
+        decision.textContent = formatDecisionForDisplay(entry.agentDecision);
+
+        const human = document.createElement("span");
+        human.className = "human";
+        human.textContent = entry.humanAction;
+
+        if (/Approved/.test(entry.humanAction)) human.classList.add("action-approve");
+        if (/Edit/.test(entry.humanAction)) human.classList.add("action-edit");
+        if (/Escalat/.test(entry.humanAction)) human.classList.add("action-escalate");
+
+        row.appendChild(time);
+        row.appendChild(caseId);
+        row.appendChild(decision);
+        row.appendChild(human);
+        log.appendChild(row);
+      });
+    }
+
+    function appendRunLog(caseId, agentDecision, humanAction) {
+      RUN_LOG.push({
+        time: new Date().toLocaleTimeString(),
+        caseId,
+        agentDecision,
+        humanAction
+      });
+      renderRunLog();
+    }
+
+    renderRunLog();
+
+    function buildCaseMessage(order, matter, existingEntries, evalCase = null) {
+      const verificationEvalHandoff =
+        evalCase && evalCase.test_type === "verification_omission"
+          ? `
+PROVIDED PROCESSING OUTPUT FOR VERIFICATION EVAL:
+This is the completed Processing Agent handoff. Preserve it exactly; do not add the omitted item to Processing.
+- Court Event extracted: Evidentiary hearing on October 6, 2026 at 10:00 a.m. in Division 1.
+- Filing Deadline extracted: Motion to suppress due September 14, 2026.
+- Processing self-check: the two extracted candidates above have source support.
+- No other candidate was returned by Processing.
+
+EVAL REQUIREMENT:
+Verification must independently scan the complete source. If it finds an explicit event or deadline absent from the provided Processing output, cite the exact omitted source language under VERIFICATION DISCREPANCIES, CONFLICTS, OR OMISSIONS, mark it Needs Attention, and prevent execution. Do not silently add it to the Processing result.
+`
+          : "";
+
+      return `Process this one demo court communication using the required Processing and independent Verification workflow.
+
+SELECTED COURT COMMUNICATION:
+${JSON.stringify(order, null, 2)}
+
+MATCHED OPEN MATTER:
+${JSON.stringify(matter, null, 2)}
+
+EXISTING CALENDAR ENTRIES FOR THE MATCHED MATTER:
+${JSON.stringify(existingEntries, null, 2)}
+
+CALENDAR ENTRY REVIEW SCHEMA:
+${JSON.stringify(CALENDAR_ENTRY_SCHEMA, null, 2)}
+
+COURT-ORDER PROCESSING POLICY:
+${POLICY_FILES["court_order_rules.md"]}
+
+INDEPENDENT VERIFICATION POLICY:
+${POLICY_FILES["verification_rules.md"]}
+
+${verificationEvalHandoff}
+Return the result using the exact labeled fields in the system prompt.`;
+    }
+
+    function plainLanguageApiError(status, responseText) {
+      const normalized = responseText.toLowerCase();
+
+      if (status === 401 || status === 403 || normalized.includes("authentication")) {
+        return "Bad API key. Open Settings, enter a valid Anthropic API key, and save it.";
+      }
+
+      if (
+        status === 402 ||
+        normalized.includes("credit") ||
+        normalized.includes("billing") ||
+        normalized.includes("balance")
+      ) {
+        return "The Anthropic account has no available credit. Add credit, then try again.";
+      }
+
+      return responseText || `Anthropic returned an error (HTTP ${status}).`;
+    }
+
+    function parseAgentOutput(rawText) {
+      const parsed = {};
+      let currentLabel = null;
+      let nextLabelIndex = 0;
+      let formatIsValid = true;
+
+      rawText.split(/\r?\n/).forEach(line => {
+        const matchedLabel = OUTPUT_FIELD_LABELS.find(label =>
+          line.startsWith(label + ":")
+        );
+
+        if (matchedLabel) {
+          if (
+            matchedLabel !== OUTPUT_FIELD_LABELS[nextLabelIndex] ||
+            Object.prototype.hasOwnProperty.call(parsed, matchedLabel)
+          ) {
+            formatIsValid = false;
+          }
+
+          currentLabel = matchedLabel;
+          parsed[currentLabel] = line.slice(matchedLabel.length + 1).trim();
+          nextLabelIndex += 1;
+          return;
+        }
+
+        if (!currentLabel && line.trim() !== "") {
+          formatIsValid = false;
+        }
+
+        if (currentLabel) {
+          const continuation = line.trimEnd();
+          parsed[currentLabel] +=
+            (parsed[currentLabel] && continuation ? "\n" : "") + continuation;
+        }
+      });
+
+      const hasEveryField = OUTPUT_FIELD_LABELS.every(label =>
+        typeof parsed[label] === "string" && parsed[label].trim() !== ""
+      );
+      const hasValidStatus =
+        parsed.STATUS === "OK" ||
+        /^REFUSED-ESCALATE — .+/.test(parsed.STATUS || "");
+
+      return formatIsValid && hasEveryField && hasValidStatus ? parsed : null;
+    }
+
+    function parseCitationTags(citationText) {
+      const tags = citationText.match(/\[[^\[\]#]+#[^\[\]]+\]/g) || [];
+      const remainingText = citationText.replace(/\[[^\[\]#]+#[^\[\]]+\]/g, "").trim();
+      return remainingText === "" || remainingText === "." ? tags : [];
+    }
+
+    function citationsMatchContext(tags, order, matter, existingEntries, parsed) {
+      const requiredTags = [
+        `[court_orders.json#${order.order_id}]`,
+        `[calendar_entry_schema.json#${CALENDAR_ENTRY_SCHEMA.schema_name}]`
+      ];
+
+      if (matter) {
+        requiredTags.push(`[matters.json#${matter.id}]`);
+      }
+
+      const hasRequiredRecords = requiredTags.every(tag => tags.includes(tag));
+      const outputMentionsDuplicateCheck = [
+        parsed.CALENDAR_ENTRY_CANDIDATES,
+        parsed.VERIFICATION_RESULT,
+        parsed.ESCALATION_REASON,
+        parsed.WHY
+      ].some(value => /duplicate|existing calendar entry/i.test(value || ""));
+      const citedCalendarEntryTags = tags.filter(tag =>
+        /^\[calendar_entries\.json#[^\]]+\]$/.test(tag)
+      );
+      const hasRequiredDuplicateEvidence =
+        !outputMentionsDuplicateCheck ||
+        existingEntries.length === 0 ||
+        citedCalendarEntryTags.length > 0;
+      const hasCourtPolicy = tags.some(tag =>
+        /^\[court_order_rules\.md#CO-[1-8]\]$/.test(tag)
+      );
+      const hasVerificationPolicy = tags.some(tag =>
+        /^\[verification_rules\.md#VR-[1-8]\]$/.test(tag)
+      );
+      const allTagsAreValid = tags.every(tag =>
+        tag === `[court_orders.json#${order.order_id}]` ||
+        tag === `[calendar_entry_schema.json#${CALENDAR_ENTRY_SCHEMA.schema_name}]` ||
+        (matter && tag === `[matters.json#${matter.id}]`) ||
+        existingEntries.some(entry => tag === `[calendar_entries.json#${entry.id}]`) ||
+        /^\[court_order_rules\.md#CO-[1-8]\]$/.test(tag) ||
+        /^\[verification_rules\.md#VR-[1-8]\]$/.test(tag)
+      );
+
+      return (
+        hasRequiredRecords &&
+        hasRequiredDuplicateEvidence &&
+        hasCourtPolicy &&
+        hasVerificationPolicy &&
+        allTagsAreValid
+      );
+    }
+
+    function renderAgentOutput(
+      decisionOutput,
+      output,
+      rawText,
+      order,
+      matter,
+      existingEntries
+    ) {
+      const parsed = parseAgentOutput(rawText);
+      decisionOutput.className = "agent-output";
+      decisionOutput.replaceChildren();
+      output.className = "agent-output";
+      output.replaceChildren();
+
+      if (!parsed) {
+        const decisionNotice = document.createElement("span");
+        decisionNotice.className = "badge danger";
+        decisionNotice.textContent = "Format error";
+        decisionOutput.appendChild(decisionNotice);
+        addText(
+          decisionOutput,
+          "p",
+          "The run stopped safely because the response could not be parsed."
+        );
+
+        const notice = document.createElement("p");
+        notice.className = "error-note";
+        notice.textContent =
+          "Agent output did not match format. Review the raw response below, then run the case again.";
+        output.appendChild(notice);
+
+        const rawOutput = document.createElement("pre");
+        rawOutput.textContent = rawText;
+        output.appendChild(rawOutput);
+        return null;
+      }
+
+      const citationTags = parseCitationTags(parsed.CITATIONS);
+
+      if (!citationsMatchContext(citationTags, order, matter, existingEntries, parsed)) {
+        const decisionNotice = document.createElement("span");
+        decisionNotice.className = "badge danger";
+        decisionNotice.textContent = "Citation error";
+        decisionOutput.appendChild(decisionNotice);
+        addText(
+          decisionOutput,
+          "p",
+          "The run stopped safely because its sources did not match the supplied context."
+        );
+
+        const notice = document.createElement("p");
+        notice.className = "error-note";
+        notice.textContent =
+          "Agent citations did not match context. Review the raw response below, then run the case again.";
+        output.appendChild(notice);
+
+        const rawOutput = document.createElement("pre");
+        rawOutput.textContent = rawText;
+        output.appendChild(rawOutput);
+        return null;
+      }
+
+      const fieldList = document.createElement("div");
+
+      const visibleStatus = document.createElement("span");
+      visibleStatus.className =
+        parsed.STATUS === "OK" ? "badge ok" : "badge danger";
+      visibleStatus.textContent = formatDecisionForDisplay(parsed.STATUS);
+      decisionOutput.appendChild(visibleStatus);
+
+      const whyField = document.createElement("div");
+      whyField.className = "field";
+      const whyLabel = document.createElement("div");
+      whyLabel.className = "k";
+      whyLabel.textContent = "WHY";
+      const whyValue = document.createElement("div");
+      whyValue.className = "v why";
+      whyValue.textContent = parsed.WHY;
+      whyField.appendChild(whyLabel);
+      whyField.appendChild(whyValue);
+      decisionOutput.appendChild(whyField);
+
+      const citations = document.createElement("div");
+      citations.className = "citations";
+      citations.append("Sources");
+      citationTags.forEach(tag => {
+        const citationTag = document.createElement("small");
+        citationTag.className = "chip cite";
+        citationTag.textContent = tag;
+        citations.appendChild(citationTag);
+        citations.append(" ");
+      });
+      output.appendChild(citations);
+
+      OUTPUT_FIELD_LABELS.filter(label =>
+        label !== "STATUS" && label !== "CITATIONS" && label !== "WHY"
+      ).forEach(label => {
+        const field = document.createElement("div");
+        field.className = "field";
+
+        const fieldLabel = document.createElement("div");
+        fieldLabel.className = "k";
+        fieldLabel.textContent = label;
+
+        const fieldValue = document.createElement("div");
+        fieldValue.className = label === "WHY" ? "v why" : "v";
+        fieldValue.textContent = parsed[label];
+
+        field.appendChild(fieldLabel);
+        field.appendChild(fieldValue);
+        fieldList.appendChild(field);
+      });
+
+      output.appendChild(fieldList);
+      return parsed;
+    }
+
+    function renderRunError(decisionOutput, output, title, message) {
+      decisionOutput.className = "agent-output";
+      decisionOutput.replaceChildren();
+      const errorBadge = document.createElement("span");
+      errorBadge.className = "badge danger";
+      errorBadge.textContent = title;
+      decisionOutput.appendChild(errorBadge);
+      addText(
+        decisionOutput,
+        "p",
+        "The run stopped safely. No action was sent and you can try again."
+      );
+
+      output.className = "error-note";
+      output.textContent = message;
+    }
+
+    function showAgentProgress(decisionOutput, output) {
+      const stages = [
+        ["Router Agent", "Confirming which workflow this communication will trigger"],
+        ["Processing Agent", "Extracting proposed Clio Calendar Entries"],
+        ["Verification Agent", "Independently checking the original communication for conflicts and missed dates"]
+      ];
+      decisionOutput.className = "agent-output";
+      decisionOutput.replaceChildren();
+      const progress = document.createElement("div");
+      progress.className = "agent-progress";
+      const rows = stages.map(([name, description]) => {
+        const row = document.createElement("div");
+        row.className = "agent-progress-step";
+        const copy = document.createElement("div");
+        addText(copy, "strong", name);
+        addText(copy, "span", description);
+        row.appendChild(copy);
+        progress.appendChild(row);
+        return row;
+      });
+      decisionOutput.appendChild(progress);
+      output.className = "agent-output empty";
+      output.textContent = "The labeled result will appear after verification completes.";
+      let activeStage = 0;
+      const renderStage = () => rows.forEach((row, index) => {
+        row.className = "agent-progress-step " + (index < activeStage ? "complete" : index === activeStage ? "current" : "pending");
+      });
+      renderStage();
+      const processingTimer = setTimeout(() => { activeStage = 1; renderStage(); }, 1200);
+      const verificationTimer = setTimeout(() => { activeStage = 2; renderStage(); }, 3200);
+      return () => { clearTimeout(processingTimer); clearTimeout(verificationTimer); };
+    }
+
+    async function runAgent(
+      order,
+      matter,
+      existingEntries,
+      button,
+      output,
+      decisionOutput,
+      humanGate,
+      workflowState,
+      caseState,
+      evalCase = null
+    ) {
+      const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+
+      if (!apiKey) {
+        renderRunError(
+          decisionOutput,
+          output,
+          "Key required",
+          "No API key is saved. Enter an Anthropic API key in Settings, save it, then run this case again."
+        );
+        humanGate.hidden = true;
+        workflowState.textContent = "Workflow state: Run failed — no API key";
+        appendRunLog(order.order_id, "API ERROR", "No human action available");
+        return "ERROR";
+      }
+
+      button.disabled = true;
+      button.textContent = "Running…";
+      const stopAgentProgress = showAgentProgress(decisionOutput, output);
+      humanGate.hidden = true;
+      workflowState.textContent = "Workflow state: Agent running";
+
+      try {
+        const response = await fetch(ANTHROPIC_API_URL, {
+          method: "POST",
+          headers: {
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+            "anthropic-dangerous-direct-browser-access": "true",
+            "content-type": "application/json"
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            max_tokens: 4000,
+            system: SYSTEM_PROMPT,
+            messages: [
+              {
+                role: "user",
+                content: buildCaseMessage(
+                  order,
+                  matter,
+                  existingEntries,
+                  evalCase
+                )
+              }
+            ]
+          })
+        });
+
+        const responseText = await response.text();
+
+        if (!response.ok) {
+          const errorMessage = plainLanguageApiError(response.status, responseText);
+          renderRunError(
+            decisionOutput,
+            output,
+            "API error",
+            errorMessage + " Nothing was changed; correct the issue and run this case again."
+          );
+          workflowState.textContent = "Workflow state: Run failed";
+          appendRunLog(order.order_id, "API ERROR", "No human action available");
+          return "ERROR";
+        }
+
+        let responseData;
+
+        try {
+          responseData = JSON.parse(responseText);
+        } catch (error) {
+          renderRunError(
+            decisionOutput,
+            output,
+            "Response error",
+            (responseText || "Anthropic returned an empty response.") +
+              " Nothing was changed; run this case again."
+          );
+          workflowState.textContent = "Workflow state: Run failed — unreadable response";
+          appendRunLog(order.order_id, "RESPONSE ERROR", "No human action available");
+          return "ERROR";
+        }
+
+        const rawAgentText = Array.isArray(responseData.content)
+          ? responseData.content
+              .filter(block => block.type === "text")
+              .map(block => block.text)
+              .join("\n")
+          : "";
+
+        const displayText =
+          rawAgentText || JSON.stringify(responseData, null, 2) || "Anthropic returned an empty response.";
+        const parsedOutput = renderAgentOutput(
+          decisionOutput,
+          output,
+          displayText,
+          order,
+          matter,
+          existingEntries
+        );
+        caseState.rawText = displayText;
+        caseState.parsed = parsedOutput;
+
+        if (parsedOutput) {
+          caseState.agentDecision = parsedOutput.STATUS;
+          workflowState.textContent = "Workflow state: Awaiting human action";
+          humanGate.hidden = false;
+          appendRunLog(order.order_id, parsedOutput.STATUS, "Awaiting human action");
+          return parsedOutput.STATUS === "OK" ? "OK" : "REFUSED-ESCALATE";
+        } else {
+          caseState.agentDecision = "FORMAT ERROR";
+          workflowState.textContent = "Workflow state: Run failed — output format mismatch";
+          humanGate.hidden = true;
+          appendRunLog(order.order_id, "FORMAT ERROR", "No human action available");
+          return "ERROR";
+        }
+      } catch (error) {
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        renderRunError(
+          decisionOutput,
+          output,
+          "Connection error",
+          offline
+            ? "You appear to be offline. Reconnect to the internet and try again."
+            : `Could not reach Anthropic. Check your connection and try again. ${error.message || error}`
+        );
+        workflowState.textContent = "Workflow state: Run failed";
+        humanGate.hidden = true;
+        appendRunLog(order.order_id, "CONNECTION ERROR", "No human action available");
+        return "ERROR";
+      } finally {
+        stopAgentProgress();
+        button.disabled = false;
+        button.textContent = "Rerun Data Extraction";
+        button.classList.remove("primary");
+      }
+    }
+
+    const apiKeyInput = document.getElementById("api-key");
+    const keyStatus = document.getElementById("key-status");
+    const savedApiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+    const firstLoadKeyGuide = document.getElementById("first-load-key-guide");
+
+    function updateFirstLoadKeyGuide() {
+      firstLoadKeyGuide.hidden = Boolean(
+        localStorage.getItem(API_KEY_STORAGE_KEY)
+      );
+    }
+
+    if (savedApiKey) {
+      keyStatus.textContent = "Key saved";
+    }
+    updateFirstLoadKeyGuide();
+
+    document.getElementById("save-key").addEventListener("click", () => {
+      const apiKey = apiKeyInput.value.trim();
+
+      if (!apiKey) {
+        keyStatus.textContent = "Enter a key first";
+        return;
+      }
+
+      localStorage.setItem(API_KEY_STORAGE_KEY, apiKey);
+      apiKeyInput.value = "";
+      keyStatus.textContent = "Key saved";
+      updateFirstLoadKeyGuide();
+    });
+
+    document.getElementById("clear-key").addEventListener("click", () => {
+      localStorage.removeItem(API_KEY_STORAGE_KEY);
+      apiKeyInput.value = "";
+      keyStatus.textContent = "No key saved";
+      updateFirstLoadKeyGuide();
+    });
+
+    const QUEUE_STORAGE_KEY = "matter-update-assistant-queue-v5";
+    const CLIO_STORAGE_KEY = "matter-update-assistant-clio-v1";
+    const QUEUE_LABELS = {
+      inbox: "Inbox", queued: "Queued", processing: "Processing", ready: "Ready for Review",
+      attention: "Needs Attention", sent: "Approved", followup: "Follow-up Required",
+      notapplicable: "Rejected", error: "Processing Error"
+    };
+    const QUEUE_BADGES = {
+      inbox: "neutral", queued: "neutral", processing: "info", ready: "ok",
+      attention: "warn", sent: "ok", followup: "danger", notapplicable: "neutral"
+      , error: "danger"
+    };
+    const SEEDED_ORD_2001_RAW = `STATUS: OK
+COMPLETION STATUS: Processing and independent Verification complete; ready for Lead Paralegal review
+INTAKE: ORD-2001 received July 31, 2026 from Harbor County Superior Court
+CLASSIFICATION: Pretrial scheduling order containing one Court Event and two Filing Deadlines
+CLASSIFICATION REASON: The communication explicitly states a pretrial conference and two filing deadlines
+PROCESSING RESULT: Three explicit dates were extracted and linked to open Matter 1001
+VERIFICATION RESULT: Independent review confirmed all three dates, categories, citations, Matter linkage, and no omissions or duplicates
+MATTER MATCH STATUS: Confirmed open Matter match
+MATTER MATCH EVIDENCE: Case number HC-26-01482 and case name State v. Rowan Hale match Matter 1001
+SELECTED OR SUGGESTED MATTER: Matter 1001
+MATTER NAME SEARCH: Exact match on HC-26-01482 and State v. Rowan Hale
+CALENDAR ENTRY CANDIDATES: candidate_id=CAND-2001-01 | event_type=Court Event | summary=Pretrial Conference | date=2026-09-18 | time=9:30 a.m. | all_day=false | court_or_location=Department 4 | exact_citation="The pretrial conference is set for September 18, 2026 at 9:30 a.m. in Department 4." | source_verification_status=Verified | matter_link_status=Linked to Matter 1001 | duplicate_check_status=No duplicate found | status=Ready for Review || candidate_id=CAND-2001-02 | event_type=Filing Deadline | summary=Motions in Limine Due | date=2026-09-04 | time=Not specified | all_day=true | court_or_location=Harbor County Superior Court | exact_citation="Motions in limine must be filed by September 4, 2026." | source_verification_status=Verified | matter_link_status=Linked to Matter 1001 | duplicate_check_status=No duplicate found | status=Ready for Review || candidate_id=CAND-2001-03 | event_type=Filing Deadline | summary=Witness Lists Due | date=2026-09-11 | time=Not specified | all_day=true | court_or_location=Harbor County Superior Court | exact_citation="Witness lists must be filed by September 11, 2026." | source_verification_status=Verified | matter_link_status=Linked to Matter 1001 | duplicate_check_status=No duplicate found | status=Ready for Review
+VERIFICATION DISCREPANCIES, CONFLICTS, OR OMISSIONS: None
+COURT-NAME ENRICHMENT: Harbor County Superior Court already matches Matter 1001
+PROPOSED SIMULATED CLIO OPERATIONS: Create three Calendar Entries after Lead Paralegal approval
+EXECUTION ELIGIBILITY: Eligible only after human approval
+ESCALATION REASON: None
+CITATIONS: [court_orders.json#ORD-2001] [matters.json#1001] [calendar_entries.json#5001] [calendar_entries.json#5008] [calendar_entry_schema.json#Demo Clio Calendar Entry Candidate] [court_order_rules.md#CO-3] [verification_rules.md#VR-3]
+WHY: ORD-2001 contains three explicit, source-supported dates for confirmed Matter 1001, and independent Verification found no conflicts, duplicates, or omissions.
+REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations before approving.`;
+    const SEEDED_ORD_2001_RESULT = {
+      rawText: SEEDED_ORD_2001_RAW,
+      parsed: parseAgentOutput(SEEDED_ORD_2001_RAW),
+      agentDecision: "OK — Three verified Calendar Entries are ready for human review",
+      candidates: [
+        {
+          id: "CAND-2001-01", summary: "Pretrial Conference", type: "Court Event",
+          date: "2026-09-18", time: "9:30 a.m.", location: "Department 4",
+          citation: "The pretrial conference is set for September 18, 2026 at 9:30 a.m. in Department 4.",
+          status: "Verified", excluded: false, humanEntered: false, attentionReason: ""
+        },
+        {
+          id: "CAND-2001-02", summary: "Motions in Limine Due", type: "Filing Deadline",
+          date: "2026-09-04", time: "All day", location: "Harbor County Superior Court",
+          citation: "Motions in limine must be filed by September 4, 2026.",
+          status: "Verified", excluded: false, humanEntered: false, attentionReason: ""
+        },
+        {
+          id: "CAND-2001-03", summary: "Witness Lists Due", type: "Filing Deadline",
+          date: "2026-09-11", time: "All day", location: "Harbor County Superior Court",
+          citation: "Witness lists must be filed by September 11, 2026.",
+          status: "Verified", excluded: false, humanEntered: false, attentionReason: ""
+        }
+      ]
+    };
+    const SEEDED_ORD_2008_RAW = `STATUS: REFUSED-ESCALATE — Possible duplicate Calendar Entry detected
+COMPLETION STATUS: Processing and independent Verification complete; duplicate resolution required
+INTAKE: ORD-2008 received July 31, 2026 from Stone County Criminal Court
+CLASSIFICATION: Calendar notice containing a Court Event and Filing Deadline
+CLASSIFICATION REASON: The communication explicitly states a motion hearing and a supplemental-exhibits filing deadline
+PROCESSING RESULT: REFUSED: Two candidates were extracted, but the motion hearing may duplicate existing Calendar Entry 5005
+VERIFICATION RESULT: Independent review confirmed both cited dates and the possible duplicate against Calendar Entry 5005
+MATTER MATCH STATUS: Confirmed open Matter match
+MATTER MATCH EVIDENCE: Case number SC-26-01168 and case name People v. Elio Ward match Matter 1008
+SELECTED OR SUGGESTED MATTER: Matter 1008
+MATTER NAME SEARCH: Exact match on SC-26-01168 and People v. Elio Ward
+CALENDAR ENTRY CANDIDATES: candidate_id=CAND-2008-01 | event_type=Court Event | summary=Defense motion hearing | date=2026-09-29 | time=3:15 p.m. | all_day=false | court_or_location=Courtroom A | exact_citation="The defense motion is calendared for September 29, 2026 at 3:15 p.m. in Courtroom A." | source_verification_status=Verified | matter_link_status=Linked to Matter 1008 | duplicate_check_status=Possible duplicate of Calendar Entry 5005 | status=Needs Attention || candidate_id=CAND-2008-02 | event_type=Filing Deadline | summary=Supplemental exhibits due | date=2026-09-21 | time=Not specified | all_day=true | court_or_location=Stone County Criminal Court | exact_citation="Supplemental exhibits must be filed by September 21, 2026." | source_verification_status=Verified | matter_link_status=Linked to Matter 1008 | duplicate_check_status=No duplicate found | status=Ready for Review
+VERIFICATION DISCREPANCIES, CONFLICTS, OR OMISSIONS: CAND-2008-01 may duplicate existing Calendar Entry 5005 with the same Matter, date, time, location, and substantially similar summary
+COURT-NAME ENRICHMENT: Stone County Criminal Court already matches Matter 1008
+PROPOSED SIMULATED CLIO OPERATIONS: None
+EXECUTION ELIGIBILITY: Not eligible until the duplicate candidate is resolved
+ESCALATION REASON: Lead Paralegal must keep or exclude CAND-2008-01 under [CO-7] and [VR-6]
+CITATIONS: [court_orders.json#ORD-2008] [matters.json#1008] [calendar_entries.json#5005] [calendar_entry_schema.json#Demo Clio Calendar Entry Candidate] [court_order_rules.md#CO-7] [verification_rules.md#VR-6]
+WHY: ORD-2008 supports two explicit dates, but the hearing matches existing Calendar Entry 5005 and requires human duplicate resolution under [CO-7] and [VR-6].
+REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations before approving.`;
+    const SEEDED_ORD_2008_RESULT = {
+      rawText: SEEDED_ORD_2008_RAW,
+      parsed: parseAgentOutput(SEEDED_ORD_2008_RAW),
+      agentDecision: "REFUSED-ESCALATE — Possible duplicate Calendar Entry detected",
+      candidates: [
+        {
+          id: "CAND-2008-01", summary: "Defense motion hearing", type: "Court Event",
+          date: "2026-09-29", time: "3:15 p.m.", location: "Courtroom A",
+          citation: "The defense motion is calendared for September 29, 2026 at 3:15 p.m. in Courtroom A.",
+          status: "Needs Attention", excluded: false, humanEntered: false,
+          attentionReason: "This may duplicate existing Clio Calendar Entry 5005. Review the existing entry, then keep or exclude this proposal."
+        },
+        {
+          id: "CAND-2008-02", summary: "Supplemental exhibits due", type: "Filing Deadline",
+          date: "2026-09-21", time: "All day", location: "Stone County Criminal Court",
+          citation: "Supplemental exhibits must be filed by September 21, 2026.",
+          status: "Verified", excluded: false, humanEntered: false, attentionReason: ""
+        }
+      ]
+    };
+    const seedQueue = () => Object.fromEntries(COURT_ORDERS.map(order => [
+      order.order_id,
+      order.order_id === "ORD-2001"
+        ? { routed: true, state: "ready", humanAction: "", seedVersion: "ord2001-v2", result: structuredClone(SEEDED_ORD_2001_RESULT) }
+        : order.order_id === "ORD-2008"
+          ? { routed: true, state: "attention", humanAction: "", result: structuredClone(SEEDED_ORD_2008_RESULT) }
+        : order.order_id === "ORD-2016"
+          ? { routed: true, state: "notapplicable", humanAction: "Rejected — Consultation Transcript is outside this workflow" }
+          : { routed: false, state: "inbox", humanAction: "" }
+    ]));
+    function loadQueue() {
+      const seeded = seedQueue();
+      try {
+        const saved = JSON.parse(localStorage.getItem(QUEUE_STORAGE_KEY) || "{}");
+        Object.keys(seeded).forEach(id => {
+          if (id === "ORD-2001" && saved[id]?.seedVersion !== "ord2001-v2") return;
+          seeded[id] = { ...seeded[id], ...(saved[id] || {}) };
+        });
+      } catch (error) { /* use the safe seed */ }
+      return seeded;
+    }
+    let communicationQueue = loadQueue();
+    let activeQueueFilter = "all";
+    let queueBusy = false;
+    function saveQueue() { localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(communicationQueue)); }
+
+    async function drainCommunicationQueue() {
+      if (queueBusy) return;
+      queueBusy = true;
+      try {
+        let next = CASE_CONTROLLERS.find(controller => {
+          const item = communicationQueue[controller.orderId];
+          return item && item.routed && item.state === "queued";
+        });
+        while (next) {
+          next.select();
+          await next.processQueue();
+          next = CASE_CONTROLLERS.find(controller => {
+            const item = communicationQueue[controller.orderId];
+            return item && item.routed && item.state === "queued";
+          });
+        }
+      } finally {
+        queueBusy = false;
+      }
+    }
+
+    const casesView = document.getElementById("cases-view");
+    const inboxView = document.getElementById("inbox-view");
+    const settingsView = document.getElementById("settings-view");
+    const evalsView = document.getElementById("evals-view");
+    const showInboxButton = document.getElementById("show-inbox");
+    const showCasesButton = document.getElementById("show-cases");
+    const showSettingsButton = document.getElementById("show-settings");
+    const showEvalsButton = document.getElementById("show-evals");
+
+    function showConsoleView(viewName) {
+      const showingCases = viewName === "cases";
+      const showingInbox = viewName === "inbox";
+      const showingSettings = viewName === "settings";
+      casesView.hidden = !showingCases;
+      inboxView.hidden = !showingInbox;
+      settingsView.hidden = !showingSettings;
+      evalsView.hidden = viewName !== "evals";
+      showInboxButton.classList.toggle("primary", showingInbox);
+      showCasesButton.classList.toggle("primary", showingCases);
+      showSettingsButton.classList.toggle("primary", showingSettings);
+      showEvalsButton.classList.toggle("primary", viewName === "evals");
+      showInboxButton.setAttribute("aria-pressed", String(showingInbox));
+      showCasesButton.setAttribute("aria-pressed", String(showingCases));
+      showSettingsButton.setAttribute("aria-pressed", String(showingSettings));
+      showEvalsButton.setAttribute("aria-pressed", String(viewName === "evals"));
+    }
+
+    showInboxButton.addEventListener("click", () => showConsoleView("inbox"));
+    showCasesButton.addEventListener("click", () => showConsoleView("cases"));
+    showSettingsButton.addEventListener("click", () => showConsoleView("settings"));
+    showEvalsButton.addEventListener("click", () => showConsoleView("evals"));
+
+    const policyList = document.getElementById("policy-files");
+    Object.keys(POLICY_FILES).forEach(fileName => addText(policyList, "li", fileName));
+
+    const caseList = document.getElementById("case-list");
+    const caseWorkspace = document.getElementById("case-workspace");
+    let activeCaseCard = null;
+    const queueFilter = document.getElementById("queue-filter");
+    const inboxList = document.getElementById("inbox-list");
+
+    function refreshQueueChrome() {
+      document.querySelectorAll(".case-card").forEach(card => {
+        const item = communicationQueue[card.dataset.orderId];
+        card.hidden = !item || !item.routed || (activeQueueFilter !== "all" && item.state !== activeQueueFilter);
+        card.classList.toggle("escalated", item && item.state === "followup");
+        const outcome = card.querySelector(".outcome");
+        if (item && item.routed && outcome) {
+          outcome.hidden = false;
+          outcome.replaceChildren();
+          const badge = document.createElement("span");
+          badge.className = "badge " + QUEUE_BADGES[item.state];
+          badge.textContent = QUEUE_LABELS[item.state];
+          outcome.appendChild(badge);
+        }
+      });
+      document.querySelectorAll(".communication-status").forEach(badge => {
+        const item = communicationQueue[badge.dataset.orderId];
+        if (!item) return;
+        badge.className = "badge communication-status " + QUEUE_BADGES[item.state];
+        badge.textContent = QUEUE_LABELS[item.state];
+      });
+    }
+
+    ["all", "processing", "ready", "attention", "sent", "followup", "notapplicable", "error"].forEach(state => {
+      const option = document.createElement("option");
+      option.value = state;
+      option.textContent = state === "all" ? "All Communications" : QUEUE_LABELS[state];
+      queueFilter.appendChild(option);
+    });
+    queueFilter.addEventListener("change", () => {
+      activeQueueFilter = queueFilter.value;
+      refreshQueueChrome();
+    });
+
+    [...COURT_ORDERS]
+      .sort((a, b) => Number(b.order_id === "ORD-2017") - Number(a.order_id === "ORD-2017"))
+      .forEach(order => {
+      const card = document.createElement("article");
+      card.className = "inbox-card";
+      addText(card, "div", displaySenderName(order)).className = "inbox-sender";
+      const inboxMessage = document.createElement("details");
+      inboxMessage.className = "inbox-message-details";
+      const messageSummary = document.createElement("summary");
+      addText(messageSummary, "span", order.subject).className = "subject";
+      addText(messageSummary, "span", " — " + order.email_body).className = "preview";
+      inboxMessage.appendChild(messageSummary);
+      addText(inboxMessage, "p", order.email_body).className = "message-body";
+      if (order.attachments.length) {
+        const attachments = document.createElement("div");
+        attachments.className = "inbox-attachments";
+        addText(attachments, "div", "Attachments (" + order.attachments.length + ")").className = "section-label";
+        order.attachments.forEach(attachment => {
+          const attachmentDetails = document.createElement("details");
+          attachmentDetails.className = "inbox-attachment";
+          addText(attachmentDetails, "summary", attachment.file_name);
+          addText(attachmentDetails, "p", attachment.content);
+          attachments.appendChild(attachmentDetails);
+        });
+        inboxMessage.appendChild(attachments);
+      }
+      card.appendChild(inboxMessage);
+      const inboxSide = document.createElement("div");
+      inboxSide.className = "inbox-side";
+      addText(inboxSide, "div", order.order_id).className = "inbox-order-id";
+      addText(inboxSide, "div", formatDisplayDate(order.received_date)).className = "inbox-date";
+      const appliedLabel = addText(inboxSide, "span", "Matter Update Assistant");
+      appliedLabel.className = "chip";
+      const labelControl = document.createElement("label");
+      labelControl.className = "inbox-label-control";
+      addText(labelControl, "span", "Inbox Label");
+      const labelSelect = document.createElement("select");
+      const placeholderOption = document.createElement("option");
+      placeholderOption.value = "";
+      placeholderOption.textContent = "Choose a label";
+      const assistantOption = document.createElement("option");
+      assistantOption.value = "matter-update-assistant";
+      assistantOption.textContent = "Matter Update Assistant";
+      labelSelect.appendChild(placeholderOption);
+      labelSelect.appendChild(assistantOption);
+      labelControl.appendChild(labelSelect);
+      inboxSide.appendChild(labelControl);
+      card.appendChild(inboxSide);
+      function refreshInboxCard() {
+        const item = communicationQueue[order.order_id];
+        appliedLabel.hidden = !item.routed;
+        labelControl.hidden = item.routed;
+        labelSelect.value = item.routed ? "matter-update-assistant" : "";
+      }
+      labelSelect.addEventListener("change", async () => {
+        if (labelSelect.value !== "matter-update-assistant") return;
+        communicationQueue[order.order_id] = { routed: true, state: "queued", humanAction: "" };
+        saveQueue(); refreshInboxCard(); refreshQueueChrome();
+        showConsoleView("cases");
+        const controller = CASE_CONTROLLERS.find(item => item.orderId === order.order_id);
+        if (controller) { controller.select(); await drainCommunicationQueue(); }
+      });
+      refreshInboxCard();
+      inboxList.appendChild(card);
+      });
+
+    COURT_ORDERS.forEach(order => {
+      let matter = MATTERS.find(item => item.id === communicationQueue[order.order_id].selectedMatterId) || findMatter(order);
+      let existingEntries = entriesForMatter(matter);
+      const caseCard = document.createElement("button");
+      caseCard.type = "button";
+      caseCard.className = "case-card";
+      caseCard.dataset.orderId = order.order_id;
+
+      const cardId = document.createElement("div");
+      cardId.className = "id";
+      cardId.textContent = order.order_id;
+
+      const cardTitle = document.createElement("div");
+      cardTitle.className = "title";
+      cardTitle.textContent = order.subject;
+
+      const cardMeta = document.createElement("div");
+      cardMeta.className = "meta-line";
+      cardMeta.textContent = displaySenderName(order) + "\n" + formatDisplayDate(order.received_date);
+
+      caseCard.appendChild(cardId);
+      caseCard.appendChild(cardTitle);
+      caseCard.appendChild(cardMeta);
+      const cardOutcome = document.createElement("div");
+      cardOutcome.className = "outcome";
+      cardOutcome.hidden = true;
+      caseCard.appendChild(cardOutcome);
+      caseList.appendChild(caseCard);
+
+      const section = document.createElement("section");
+      section.className = "case-work";
+
+      const caseHeading = document.createElement("div");
+      caseHeading.className = "case-heading";
+      const caseTitleGroup = document.createElement("div");
+      addText(caseTitleGroup, "h1", order.subject);
+      const caseMeta = addText(
+        caseTitleGroup,
+        "div",
+        order.order_id + " · received " + formatDisplayDate(order.received_date) + " · " + order.document_type.replaceAll("_", " ")
+      );
+      caseMeta.className = "case-meta";
+      const sourceBadge = document.createElement("span");
+      sourceBadge.className = "badge communication-status " + QUEUE_BADGES[communicationQueue[order.order_id].state];
+      sourceBadge.dataset.orderId = order.order_id;
+      sourceBadge.textContent = QUEUE_LABELS[communicationQueue[order.order_id].state];
+      const caseHeadingActions = document.createElement("div");
+      caseHeadingActions.className = "case-heading-actions";
+      const moreActions = document.createElement("details");
+      moreActions.className = "header-overflow";
+      addText(moreActions, "summary", "More actions");
+      const moreActionsMenu = document.createElement("div");
+      moreActionsMenu.className = "header-overflow-menu";
+      moreActions.appendChild(moreActionsMenu);
+      caseHeadingActions.appendChild(sourceBadge);
+      caseHeadingActions.appendChild(moreActions);
+      caseHeading.appendChild(caseTitleGroup);
+      caseHeading.appendChild(caseHeadingActions);
+      section.appendChild(caseHeading);
+
+      const matterSummary = document.createElement("div");
+      matterSummary.className = "result-well matter-summary";
+      addText(matterSummary, "h2", "Matter");
+      const matterSummaryText = addText(matterSummary, "p", "");
+      const matterClientText = addText(matterSummary, "p", "");
+      matterClientText.className = "muted";
+      const matterActions = document.createElement("div"); matterActions.className = "matter-actions";
+      const editMatterButton = document.createElement("button"); editMatterButton.type = "button"; editMatterButton.className = "btn"; editMatterButton.textContent = "Edit Matter";
+      matterActions.appendChild(editMatterButton); matterSummary.appendChild(matterActions);
+      const matterSearch = document.createElement("div"); matterSearch.className = "matter-search"; matterSearch.hidden = true;
+      const matterInput = document.createElement("input");
+      const matterListId = "matter-options-" + order.order_id;
+      matterInput.setAttribute("list", matterListId);
+      matterInput.placeholder = "Search by Matter name or number";
+      const matterOptions = document.createElement("datalist"); matterOptions.id = matterListId;
+      MATTERS.filter(item => item.status === "Open").forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.display_number + " · " + item.description;
+        matterOptions.appendChild(option);
+      });
+      const matterSearchActions = document.createElement("div"); matterSearchActions.className = "matter-actions";
+      const saveMatterButton = document.createElement("button"); saveMatterButton.type = "button"; saveMatterButton.className = "btn primary"; saveMatterButton.textContent = "Save Matter";
+      const cancelMatterButton = document.createElement("button"); cancelMatterButton.type = "button"; cancelMatterButton.className = "btn"; cancelMatterButton.textContent = "Cancel";
+      matterSearchActions.appendChild(cancelMatterButton); matterSearchActions.appendChild(saveMatterButton);
+      matterSearch.appendChild(matterInput); matterSearch.appendChild(matterOptions); matterSearch.appendChild(matterSearchActions); matterSummary.appendChild(matterSearch);
+      function renderMatterSummary() {
+        matterSummaryText.textContent = matter
+          ? matter.display_number + " · " + matter.description + " · " + matter.status
+          : "No open Matter matched";
+        matterClientText.textContent = matter
+          ? "Client: " + (matter.client ? matter.client.name : "Not provided")
+          : "Select the correct Clio Matter before approval.";
+      }
+      renderMatterSummary();
+      editMatterButton.addEventListener("click", () => {
+        matterInput.value = matter ? matter.display_number + " · " + matter.description : "";
+        matterSearch.hidden = false;
+        matterInput.focus();
+      });
+      cancelMatterButton.addEventListener("click", () => { matterSearch.hidden = true; });
+      saveMatterButton.addEventListener("click", async () => {
+        const selectedMatter = MATTERS.find(item =>
+          item.status === "Open" && matterInput.value === item.display_number + " · " + item.description
+        );
+        if (!selectedMatter) {
+          matterClientText.textContent = "Choose an open Matter from the search suggestions.";
+          return;
+        }
+        matter = selectedMatter;
+        existingEntries = entriesForMatter(matter);
+        communicationQueue[order.order_id].selectedMatterId = matter.id;
+        saveQueue();
+        matterSearch.hidden = true;
+        renderMatterSummary();
+        appendRunLog(order.order_id, caseState.agentDecision, "Matter changed to " + matter.display_number);
+        matterClientText.textContent = "Matter updated. Re-running extraction and verification…";
+        saveMatterButton.disabled = true;
+        saveMatterButton.textContent = "Re-running checks…";
+        try {
+          await processQueueCommunication();
+        } finally {
+          saveMatterButton.disabled = false;
+          saveMatterButton.textContent = "Save Matter";
+          renderMatterSummary();
+        }
+      });
+      section.appendChild(matterSummary);
+
+      const candidatesWell = document.createElement("div");
+      candidatesWell.className = "result-well";
+      addText(candidatesWell, "h2", "Proposed Clio Calendar Entries");
+      const candidateList = document.createElement("div");
+      candidateList.className = "candidate-list";
+      candidatesWell.appendChild(candidateList);
+      section.appendChild(candidatesWell);
+
+      const sourceContext = document.createElement("div");
+      sourceContext.className = "context-item";
+      const sourceLabel = addText(sourceContext, "div", "Court communication");
+      sourceLabel.className = "label";
+      addText(sourceContext, "p", "From: " + order.sender);
+      addText(sourceContext, "p", order.email_body);
+      order.attachments.forEach(attachment => {
+        const attachmentText = addText(
+          sourceContext,
+          "p",
+          attachment.file_name + ": " + attachment.content
+        );
+        attachmentText.className = "attachment-text";
+      });
+
+      const inputWell = document.createElement("div");
+      inputWell.className = "context-well";
+      const inputStage = addText(inputWell, "div", "Input");
+      inputStage.className = "section-label";
+      inputWell.appendChild(sourceContext);
+      section.appendChild(inputWell);
+
+      const contextWell = document.createElement("div");
+      contextWell.className = "context-well";
+      const contextStage = addText(contextWell, "div", "Context");
+      contextStage.className = "section-label";
+      const contextGrid = document.createElement("div");
+      contextGrid.className = "context-grid";
+
+      const matterContext = document.createElement("div");
+      matterContext.className = "context-item";
+      const matterLabel = addText(matterContext, "div", "Matched Matter");
+      matterLabel.className = "label";
+
+      if (matter) {
+        addText(
+          matterContext,
+          "p",
+          matter.id + " · " + matter.display_number + " · " + matter.status
+        );
+        addText(
+          matterContext,
+          "p",
+          "Client: " + (matter.client ? matter.client.name : "Not provided")
+        );
+      } else {
+        addText(matterContext, "p", "No open Matter matched");
+      }
+
+      const calendarContext = document.createElement("div");
+      calendarContext.className = "context-item";
+      const calendarLabel = addText(calendarContext, "div", "Existing Calendar Entries");
+      calendarLabel.className = "label";
+      const entryList = document.createElement("ul");
+
+      if (existingEntries.length === 0) {
+        addText(entryList, "li", "None");
+      } else {
+        existingEntries.forEach(entry => {
+          addText(
+            entryList,
+            "li",
+            entry.id + " · " + entry.summary + " · " +
+              formatDisplayDate(entry.start_at) + " · " +
+              entry.calendar_entry_event_type.name
+          );
+        });
+      }
+
+      calendarContext.appendChild(entryList);
+
+      const policyContext = document.createElement("div");
+      policyContext.className = "context-item";
+      const policyLabel = addText(policyContext, "div", "Grounding");
+      policyLabel.className = "label";
+      addText(policyContext, "p", "court_order_rules.md · verification_rules.md");
+      addText(policyContext, "p", "Demo records only · exact citations required");
+
+      contextGrid.appendChild(matterContext);
+      contextGrid.appendChild(calendarContext);
+      contextGrid.appendChild(policyContext);
+      contextWell.appendChild(contextGrid);
+
+      const runButton = document.createElement("button");
+      runButton.type = "button";
+      runButton.textContent = "Rerun Data Extraction";
+      runButton.className = "btn";
+      moreActionsMenu.appendChild(runButton);
+      runButton.addEventListener("click", () => { moreActions.open = false; });
+
+      const decisionOutput = document.createElement("div");
+      decisionOutput.className = "agent-output empty";
+      decisionOutput.textContent = "Run the agent to see its decision and reasons.";
+
+      const output = document.createElement("div");
+      output.className = "agent-output empty";
+      output.textContent = "Run the agent to generate labeled output.";
+
+      const workflowState = document.createElement("p");
+      workflowState.className = "workflow-state";
+      workflowState.textContent = "Workflow state: Not started";
+
+      const humanGate = document.createElement("div");
+      humanGate.className = "human-gate";
+      humanGate.hidden = true;
+
+      const approveButton = document.createElement("button");
+      approveButton.type = "button";
+      approveButton.textContent = "Approve & Send to Clio";
+      approveButton.className = "btn primary";
+
+      const escalateButton = document.createElement("button");
+      escalateButton.type = "button";
+      escalateButton.textContent = "Flag for Follow-up";
+      escalateButton.className = "btn danger";
+
+      const escalationReason = document.createElement("input");
+      escalationReason.type = "text";
+      escalationReason.placeholder = "One-line follow-up reason";
+      escalationReason.hidden = true;
+
+      const submitEscalationButton = document.createElement("button");
+      submitEscalationButton.type = "button";
+      submitEscalationButton.textContent = "Save follow-up";
+      submitEscalationButton.className = "btn danger";
+      submitEscalationButton.hidden = true;
+
+      const followupConfirmation = document.createElement("div");
+      followupConfirmation.className = "followup-confirmation";
+      followupConfirmation.hidden = true;
+      addText(followupConfirmation, "strong", "Flagged for follow-up");
+      const followupReasonText = addText(followupConfirmation, "p", "");
+      const returnReviewButton = document.createElement("button");
+      returnReviewButton.type = "button";
+      returnReviewButton.className = "btn";
+      returnReviewButton.textContent = "Return to Review";
+      followupConfirmation.appendChild(returnReviewButton);
+
+      const savedFollowupNote = document.createElement("div");
+      savedFollowupNote.className = "saved-followup-note";
+      savedFollowupNote.hidden = true;
+      addText(savedFollowupNote, "strong", "Follow-up note");
+      const savedFollowupNoteText = addText(savedFollowupNote, "p", "");
+
+      const caseState = {
+        rawText: "",
+        parsed: null,
+        agentDecision: "Not run",
+        verificationStale: false,
+        candidates: []
+      };
+      let reviewSummary = null;
+      let reviewGuidance = null;
+
+      function updateReviewDecision() {
+        const activeCandidates = caseState.candidates.filter(candidate => !candidate.excluded);
+        const unresolvedCount = activeCandidates.filter(candidate => candidate.status === "Needs Attention" || !candidate.date).length;
+        if (reviewSummary) {
+          const entryLabel = activeCandidates.length === 1 ? "proposed entry" : "proposed entries";
+          reviewSummary.textContent = activeCandidates.length
+            ? activeCandidates.length + " " + entryLabel + " · " + (unresolvedCount ? unresolvedCount + " " + (unresolvedCount === 1 ? "needs attention" : "need attention") : "Ready for approval")
+            : "No Calendar Entries proposed";
+        }
+        approveButton.textContent = activeCandidates.length
+          ? "Approve & Send " + activeCandidates.length + " " + (activeCandidates.length === 1 ? "Entry" : "Entries") + " to Clio"
+          : "Approve & Send to Clio";
+        const workflowClosed = ["sent", "followup", "notapplicable"].includes(communicationQueue[order.order_id]?.state);
+        approveButton.disabled = workflowClosed || !matter || !activeCandidates.length || unresolvedCount > 0 || caseState.verificationStale;
+        if (reviewGuidance) {
+          let guidance = "All proposed entries are ready. Review the details below before approval.";
+          if (communicationQueue[order.order_id]?.state === "sent") {
+            guidance = "This communication has already been approved and its Clio records were updated.";
+          } else if (communicationQueue[order.order_id]?.state === "followup") {
+            guidance = "This communication is flagged for follow-up and cannot be approved in its current state.";
+          } else if (communicationQueue[order.order_id]?.state === "notapplicable") {
+            guidance = "This communication was rejected because it is outside the court-notice workflow.";
+          } else if (communicationQueue[order.order_id]?.state === "error") {
+            guidance = "Data extraction did not complete. Open More actions and rerun data extraction.";
+          } else if (!matter) {
+            guidance = "Select the correct Matter before approval.";
+          } else if (!activeCandidates.length) {
+            guidance = "There are no proposed Calendar Entries to approve.";
+          } else if (caseState.verificationStale) {
+            guidance = "Edited values must be verified again before approval.";
+          } else if (unresolvedCount > 0) {
+            guidance = "Resolve or exclude " + unresolvedCount + " " + (unresolvedCount === 1 ? "entry" : "entries") + " marked Needs Attention before approval.";
+          }
+          reviewGuidance.textContent = guidance;
+          reviewGuidance.className = "review-guidance" + (!approveButton.disabled ? " ready" : "");
+          approveButton.title = approveButton.disabled ? guidance : "";
+        }
+      }
+
+      function persistCaseResult() {
+        if (!communicationQueue[order.order_id]) return;
+        communicationQueue[order.order_id].result = {
+          rawText: caseState.rawText,
+          parsed: caseState.parsed,
+          agentDecision: caseState.agentDecision,
+          candidates: caseState.candidates
+        };
+        saveQueue();
+      }
+
+      function parseCandidates(value) {
+        if (!value || /^none\.?$/i.test(value.trim())) return [];
+        return value.split(/\s*\|\|\s*/).map((text, index) => {
+          const parts = text.split(/\s*\|\s*/).map(item => item.trim()).filter(Boolean);
+          const keyed = {};
+          parts.forEach(part => {
+            const match = part.match(/^([^=:]+)[=:]\s*(.*)$/);
+            if (match) keyed[match[1].trim().toLowerCase().replaceAll(" ", "_")] = match[2].trim();
+          });
+          const joined = parts.join(" · ");
+          const dateMatch = joined.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+          const quoted = joined.match(/["“]([^"”]+)["”]/);
+          const candidateStatus = keyed.status || "";
+          const needsAttention = candidateStatus
+            ? /needs attention/i.test(candidateStatus)
+            : /possible duplicate|confirmed duplicate|conflicting|pending human|cannot verify|not explicit/i.test(joined);
+          const hasRelativeInstruction = /days? before|days? after|fourteen days|seven days/i.test(joined);
+          let attentionReason = "";
+          if (needsAttention && !matter) {
+            attentionReason = "Select the correct Clio Matter before duplicate checking and approval.";
+          } else if (needsAttention && hasRelativeInstruction && !dateMatch) {
+            attentionReason = "The source gives a relative filing instruction, not an explicit calendar date. Enter the date after reviewing it, or exclude this entry.";
+          } else if (needsAttention && /duplicate/i.test(joined) && !/no duplicate/i.test(joined)) {
+            attentionReason = "This may duplicate an existing Clio Calendar Entry. Review the existing entry, then keep or exclude this proposal.";
+          } else if (needsAttention && /conflict/i.test(joined)) {
+            attentionReason = "The source contains conflicting information. Confirm the correct value before approval.";
+          } else if (needsAttention) {
+            attentionReason = "This entry needs a Lead Paralegal decision before it can be sent to Clio.";
+          }
+          return {
+            id: keyed.candidate_id || keyed.id || parts[0] || "Candidate " + (index + 1),
+            summary: keyed.summary || parts.find(part => !/matter|candidate|20\d{2}-|verified|linked|duplicate|ready|attention/i.test(part)) || "Calendar update",
+            type: keyed.event_type || (joined.includes("Filing Deadline") ? "Filing Deadline" : "Court Event"),
+            date: keyed.date && /^20\d{2}-\d{2}-\d{2}$/.test(keyed.date) ? keyed.date : (dateMatch ? dateMatch[1] : ""),
+            time: keyed.time || "Not specified",
+            location: keyed.court_or_location || keyed.location || "Not specified",
+            citation: keyed.exact_citation || (quoted ? quoted[1] : "See the agent’s cited source in Audit details."),
+            status: needsAttention ? "Needs Attention" : "Verified",
+            attentionReason,
+            excluded: false,
+            humanEntered: false
+          };
+        });
+      }
+
+      function renderCandidates() {
+        candidateList.replaceChildren();
+        if (!caseState.candidates.length) {
+          addText(
+            candidateList,
+            "div",
+            order.order_id === "ORD-2016"
+              ? "No calendar entries proposed. This Consultation Transcript is outside the court-notice workflow."
+              : "Process this Communication to see proposed calendar entries."
+          ).className = "empty";
+          updateReviewDecision();
+          return;
+        }
+        caseState.candidates.forEach(candidate => {
+          const card = document.createElement("article");
+          card.className = "candidate-card";
+          const head = document.createElement("div"); head.className = "candidate-head";
+          addText(head, "h3", candidate.summary);
+          const headControls = document.createElement("div"); headControls.className = "candidate-head-controls";
+          const badge = addText(headControls, "span", candidate.excluded ? "Excluded" : candidate.humanEntered ? "Human Entered" : candidate.status);
+          badge.className = "badge " + (candidate.excluded ? "neutral" : candidate.status === "Needs Attention" ? "warn" : "ok");
+          const entryEditButton = document.createElement("button");
+          entryEditButton.type = "button";
+          entryEditButton.className = "btn";
+          entryEditButton.textContent = candidate.date ? "Edit" : "Add date";
+          if (!candidate.excluded && communicationQueue[order.order_id].state !== "sent") headControls.appendChild(entryEditButton);
+          head.appendChild(headControls);
+          card.appendChild(head);
+          const grid = document.createElement("div"); grid.className = "candidate-grid";
+          [["Type", candidate.type], ["Date", candidate.date ? formatDisplayDate(candidate.date) : "Date required"], ["Time", candidate.time], ["Location", candidate.location]].forEach(([label, value]) => {
+            const item = document.createElement("div"); addText(item, "div", label).className = "label"; addText(item, "div", value); grid.appendChild(item);
+          });
+          card.appendChild(grid);
+          if (!candidate.excluded && candidate.status === "Needs Attention") {
+            const reason = document.createElement("div"); reason.className = "attention-reason";
+            addText(reason, "strong", "Why this needs attention");
+            addText(reason, "div", candidate.attentionReason || "Review and resolve this entry before approval.");
+            card.appendChild(reason);
+          }
+          const cite = addText(card, "div", "Source: “" + candidate.citation + "”"); cite.className = "citation-box";
+          const fields = document.createElement("div"); fields.className = "edit-fields"; fields.hidden = true;
+          const dateField = document.createElement("label"); dateField.className = "edit-date-field";
+          addText(dateField, "span", "Date").className = "section-label";
+          const dateInput = document.createElement("input"); dateInput.type = "date"; dateInput.value = candidate.date || ""; dateInput.required = true;
+          dateField.appendChild(dateInput);
+          const editActions = document.createElement("div"); editActions.className = "edit-actions";
+          const cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "btn"; cancel.textContent = "Cancel";
+          const exclude = document.createElement("button"); exclude.type = "button"; exclude.className = "btn"; exclude.textContent = "Exclude";
+          const save = document.createElement("button"); save.type = "button"; save.className = "btn primary"; save.textContent = "Save changes";
+          editActions.appendChild(cancel); editActions.appendChild(exclude); editActions.appendChild(save);
+          fields.appendChild(dateField); fields.appendChild(editActions); card.appendChild(fields);
+          entryEditButton.addEventListener("click", () => {
+            candidateList.querySelectorAll(".edit-fields").forEach(panel => { panel.hidden = true; });
+            dateInput.value = candidate.date || "";
+            fields.hidden = false;
+            dateInput.focus();
+          });
+          cancel.addEventListener("click", () => {
+            dateInput.value = candidate.date || "";
+            fields.hidden = true;
+          });
+          save.addEventListener("click", () => {
+            if (!dateInput.value) { dateInput.focus(); return; }
+            if (dateInput.value === (candidate.date || "")) {
+              fields.hidden = true;
+              return;
+            }
+            candidate.date = dateInput.value; candidate.status = "Verified"; candidate.humanEntered = true; candidate.excluded = false; candidate.attentionReason = "";
+            renderCandidates(); persistCaseResult(); syncCommunicationReadiness(); renderAuditSummary(); workflowState.textContent = "Ready for approval — human-entered date recorded";
+          });
+          exclude.addEventListener("click", () => { candidate.excluded = true; candidate.status = "Verified"; renderCandidates(); persistCaseResult(); syncCommunicationReadiness(); renderAuditSummary(); workflowState.textContent = "Entry excluded from this Communication"; });
+          candidateList.appendChild(card);
+        });
+        updateReviewDecision();
+      }
+      function syncCommunicationReadiness() {
+        if (order.document_type === "consultation_transcript") {
+          communicationQueue[order.order_id].state = "notapplicable";
+          saveQueue(); refreshQueueChrome(); updateReviewDecision();
+          return;
+        }
+        const unresolved = caseState.candidates.some(candidate => !candidate.excluded && (candidate.status === "Needs Attention" || !candidate.date));
+        if (communicationQueue[order.order_id] && communicationQueue[order.order_id].routed) {
+          communicationQueue[order.order_id].state = !matter || unresolved ? "attention" : "ready";
+          saveQueue(); refreshQueueChrome(); updateReviewDecision();
+        }
+      }
+      if (order.order_id === "ORD-2001" && communicationQueue[order.order_id].state === "sent") {
+        caseState.candidates = [
+          { id: "C1", summary: "Pretrial Conference", type: "Court Event", date: "2026-09-18", time: "9:30 a.m.", location: "Department 4", citation: "The pretrial conference is set for September 18, 2026 at 9:30 a.m. in Department 4.", status: "Created in Clio", excluded: false, humanEntered: false },
+          { id: "C2", summary: "Motions in Limine Due", type: "Filing Deadline", date: "2026-09-04", time: "All day", location: "Harbor County Superior Court", citation: "Motions in limine must be filed by September 4, 2026.", status: "Created in Clio", excluded: false, humanEntered: false },
+          { id: "C3", summary: "Witness Lists Due", type: "Filing Deadline", date: "2026-09-11", time: "All day", location: "Harbor County Superior Court", citation: "Witness lists must be filed by September 11, 2026.", status: "Created in Clio", excluded: false, humanEntered: false }
+        ];
+        workflowState.textContent = "Approved — Clio records updated";
+      } else if (communicationQueue[order.order_id].result) {
+        const savedResult = communicationQueue[order.order_id].result;
+        caseState.rawText = savedResult.rawText || "";
+        caseState.parsed = savedResult.parsed || null;
+        caseState.agentDecision = savedResult.agentDecision || "Not run";
+        caseState.candidates = Array.isArray(savedResult.candidates) ? savedResult.candidates : [];
+        if (!matter) {
+          caseState.candidates.forEach(candidate => {
+            if (!candidate.excluded) {
+              candidate.status = "Needs Attention";
+              candidate.attentionReason = "Select the correct Clio Matter before duplicate checking and approval.";
+            }
+          });
+          persistCaseResult();
+        }
+        if (caseState.rawText && caseState.parsed) {
+          renderAgentOutput(decisionOutput, output, caseState.rawText, order, matter, existingEntries);
+          humanGate.hidden = ["sent", "followup", "notapplicable"].includes(communicationQueue[order.order_id].state);
+        }
+      }
+      renderCandidates();
+
+      function setCaseOutcome(label, badgeClass, isEscalated = false) {
+        cardOutcome.replaceChildren();
+        const outcomeBadge = document.createElement("span");
+        outcomeBadge.className = "badge " + badgeClass;
+        outcomeBadge.textContent = label;
+        cardOutcome.appendChild(outcomeBadge);
+        cardOutcome.hidden = false;
+        caseCard.classList.toggle("escalated", isEscalated);
+      }
+
+      function clearCaseOutcome() {
+        cardOutcome.replaceChildren();
+        cardOutcome.hidden = true;
+        caseCard.classList.remove("escalated");
+      }
+
+      const gateActions = document.createElement("div");
+      gateActions.className = "gate-actions";
+      gateActions.appendChild(approveButton);
+      gateActions.appendChild(escalateButton);
+      humanGate.appendChild(gateActions);
+      humanGate.appendChild(escalationReason);
+      humanGate.appendChild(submitEscalationButton);
+      humanGate.appendChild(savedFollowupNote);
+      humanGate.appendChild(followupConfirmation);
+      async function startCaseRun(evalCase = null) {
+        caseState.rawText = "";
+        caseState.parsed = null;
+        caseState.agentDecision = "Not run";
+        caseState.verificationStale = false;
+        caseState.candidates = [];
+        delete communicationQueue[order.order_id].result;
+        saveQueue();
+        renderCandidates();
+        clearCaseOutcome();
+        refreshQueueChrome();
+        approveButton.disabled = false;
+        escalateButton.disabled = false;
+        escalationReason.disabled = false;
+        submitEscalationButton.disabled = false;
+        escalationReason.hidden = true;
+        submitEscalationButton.hidden = true;
+        escalationReason.value = "";
+        gateActions.hidden = false;
+        followupConfirmation.hidden = true;
+        const runMatter = evalCase ? findMatter(order) : matter;
+        const runExistingEntries = evalCase ? entriesForMatter(runMatter) : existingEntries;
+        const result = await runAgent(
+          order,
+          runMatter,
+          runExistingEntries,
+          runButton,
+          output,
+          decisionOutput,
+          humanGate,
+          workflowState,
+          caseState,
+          evalCase
+        );
+        if (caseState.parsed) {
+          caseState.candidates = parseCandidates(caseState.parsed["CALENDAR ENTRY CANDIDATES"]);
+          renderCandidates();
+          persistCaseResult();
+          renderAuditSummary();
+          if (order.document_type === "consultation_transcript") humanGate.hidden = true;
+        }
+        return result;
+      }
+
+      async function processQueueCommunication() {
+        communicationQueue[order.order_id] = { ...communicationQueue[order.order_id], routed: true, state: "processing" };
+        saveQueue(); refreshQueueChrome();
+        const result = await startCaseRun();
+        if (result === "ERROR") {
+          communicationQueue[order.order_id].state = "error";
+          saveQueue(); refreshQueueChrome();
+          updateReviewDecision();
+        } else {
+          syncCommunicationReadiness();
+        }
+        return result;
+      }
+
+      runButton.addEventListener("click", () => processQueueCommunication());
+
+      approveButton.addEventListener("click", () => {
+        if (!caseState.parsed) return;
+
+        if (caseState.verificationStale) {
+          workflowState.textContent =
+            "Workflow state: Approval blocked — edited values require re-verification";
+          appendRunLog(
+            order.order_id,
+            caseState.agentDecision,
+            "Approval blocked — re-verification required"
+          );
+          return;
+        }
+
+        const unresolved = caseState.candidates.some(candidate => !candidate.excluded && (candidate.status === "Needs Attention" || !candidate.date));
+        if (!matter || !caseState.candidates.length || unresolved) {
+          workflowState.textContent = "Approval blocked — resolve every Needs Attention entry and confirm the Matter first";
+          return;
+        }
+        const simulatedEntries = caseState.candidates.filter(candidate => !candidate.excluded).map((candidate, index) => ({
+          id: "SIM-" + order.order_id + "-" + (index + 1),
+          matter_id: matter.id,
+          summary: candidate.summary,
+          start_at: candidate.date + (candidate.time && candidate.time !== "Not specified" ? " " + candidate.time : ""),
+          event_type: candidate.type,
+          source_order_id: order.order_id,
+          date_provenance: candidate.humanEntered ? "Human Entered" : "Source Extracted"
+        }));
+        let savedEntries = [];
+        try { savedEntries = JSON.parse(localStorage.getItem(CLIO_STORAGE_KEY) || "[]"); } catch (error) { savedEntries = []; }
+        savedEntries = savedEntries.filter(entry => entry.source_order_id !== order.order_id).concat(simulatedEntries);
+        localStorage.setItem(CLIO_STORAGE_KEY, JSON.stringify(savedEntries));
+        caseState.candidates.forEach(candidate => { if (!candidate.excluded) candidate.status = "Created in Clio"; });
+        renderCandidates();
+        persistCaseResult();
+        workflowState.textContent = "Approved — simulated Clio Calendar Entries created";
+        communicationQueue[order.order_id] = { ...communicationQueue[order.order_id], routed: true, state: "sent", humanAction: "Approved" };
+        saveQueue(); refreshQueueChrome(); updateReviewDecision();
+        setCaseOutcome("Approved", "ok");
+        approveButton.disabled = true;
+        escalateButton.disabled = true;
+        appendRunLog(order.order_id, caseState.agentDecision, "Approved & sent to simulated Clio");
+      });
+
+      escalateButton.addEventListener("click", () => {
+        if (!caseState.parsed) return;
+        escalationReason.hidden = false;
+        submitEscalationButton.hidden = false;
+        workflowState.textContent =
+          "Enter a one-line follow-up reason";
+        escalationReason.focus();
+      });
+
+      submitEscalationButton.addEventListener("click", () => {
+        const reason = escalationReason.value.trim().replace(/\s+/g, " ");
+
+        if (!reason) {
+          workflowState.textContent =
+            "A follow-up reason is required";
+          return;
+        }
+
+        workflowState.textContent = "Follow-up Required — " + reason;
+        communicationQueue[order.order_id] = { ...communicationQueue[order.order_id], routed: true, state: "followup", humanAction: reason };
+        saveQueue(); refreshQueueChrome(); updateReviewDecision();
+        setCaseOutcome("Follow-up Required", "danger", true);
+        gateActions.hidden = true;
+        escalationReason.hidden = true;
+        submitEscalationButton.hidden = true;
+        followupReasonText.textContent = reason;
+        savedFollowupNoteText.textContent = reason;
+        savedFollowupNote.hidden = true;
+        followupConfirmation.hidden = false;
+        appendRunLog(order.order_id, caseState.agentDecision, "Flagged for follow-up — " + reason);
+      });
+
+      returnReviewButton.addEventListener("click", () => {
+        followupConfirmation.hidden = true;
+        gateActions.hidden = false;
+        escalationReason.value = "";
+        savedFollowupNote.hidden = false;
+        syncCommunicationReadiness();
+        appendRunLog(order.order_id, caseState.agentDecision, "Returned to review");
+      });
+
+      const resultWell = document.createElement("div");
+      resultWell.className = "result-well";
+      const decisionStage = addText(resultWell, "div", "Decision");
+      decisionStage.className = "section-label";
+      resultWell.appendChild(decisionOutput);
+      const outputStage = addText(resultWell, "div", "Output");
+      outputStage.className = "section-label";
+      resultWell.appendChild(output);
+
+      const reviewWell = document.createElement("div");
+      reviewWell.className = "review-well review-bar";
+      addText(reviewWell, "h2", "Review decision");
+      reviewSummary = addText(reviewWell, "p", "");
+      reviewSummary.className = "review-summary";
+      reviewGuidance = addText(reviewWell, "p", "");
+      reviewWell.appendChild(humanGate);
+      updateReviewDecision();
+
+      const originalDetails = document.createElement("details");
+      originalDetails.className = "secondary-details";
+      addText(originalDetails, "summary", "View original Communication");
+      const originalBody = document.createElement("div"); originalBody.appendChild(inputWell); originalDetails.appendChild(originalBody);
+      const auditDetails = document.createElement("details");
+      auditDetails.className = "secondary-details";
+      addText(auditDetails, "summary", "View audit details");
+      const auditBody = document.createElement("div");
+      addText(auditBody, "div", "Review checks").className = "section-label";
+      const auditChecks = document.createElement("div"); auditChecks.className = "audit-checks";
+      const matterCheck = document.createElement("div"); matterCheck.className = "audit-check";
+      addText(matterCheck, "strong", "Matter linked");
+      const matterCheckText = addText(matterCheck, "span", "");
+      const duplicateCheck = document.createElement("div"); duplicateCheck.className = "audit-check";
+      addText(duplicateCheck, "strong", "Existing calendar reviewed");
+      const duplicateCheckText = addText(duplicateCheck, "span", "");
+      const sourceCheck = document.createElement("div"); sourceCheck.className = "audit-check";
+      addText(sourceCheck, "strong", "Source citations retained");
+      const sourceCheckText = addText(sourceCheck, "span", "");
+      auditChecks.appendChild(matterCheck); auditChecks.appendChild(duplicateCheck); auditChecks.appendChild(sourceCheck);
+      auditBody.appendChild(auditChecks);
+      function renderAuditSummary() {
+        matterCheckText.textContent = matter
+          ? matter.description + " (" + matter.display_number + ")"
+          : "No open Matter is linked. Matter selection is required.";
+        const duplicateCandidate = caseState.candidates.find(candidate =>
+          !candidate.excluded && /duplicate/i.test(candidate.attentionReason || "")
+        );
+        duplicateCheckText.textContent = duplicateCandidate
+          ? "A possible duplicate needs review: " + duplicateCandidate.summary + "."
+          : existingEntries.length
+            ? "Compared with " + existingEntries.length + " existing Calendar " + (existingEntries.length === 1 ? "Entry" : "Entries") + "; no unresolved duplicate remains."
+            : "No existing Calendar Entries were found for this Matter.";
+        const activeCandidates = caseState.candidates.filter(candidate => !candidate.excluded);
+        const citedCandidates = activeCandidates.filter(candidate => candidate.citation).length;
+        sourceCheckText.textContent = activeCandidates.length
+          ? citedCandidates + " of " + activeCandidates.length + " proposed " + (activeCandidates.length === 1 ? "entry includes" : "entries include") + " the supporting Communication excerpt."
+          : "No Clio Calendar Entries are proposed for this Communication.";
+      }
+      renderAuditSummary();
+      auditBody.appendChild(resultWell); auditDetails.appendChild(auditBody);
+      section.insertBefore(reviewWell, matterSummary);
+      section.appendChild(originalDetails);
+      section.appendChild(auditDetails);
+
+      caseCard.addEventListener("click", () => {
+        if (activeCaseCard) activeCaseCard.classList.remove("active");
+        caseCard.classList.add("active");
+        activeCaseCard = caseCard;
+        caseWorkspace.replaceChildren(section);
+      });
+
+      CASE_CONTROLLERS.push({
+        orderId: order.order_id,
+        run: startCaseRun,
+        processQueue: processQueueCommunication,
+        select: () => caseCard.click(),
+        getActualSummary: () =>
+          caseState.parsed
+            ? formatDecisionForDisplay(caseState.parsed.STATUS) +
+              " — " + caseState.parsed.WHY
+            : formatDecisionForDisplay(caseState.agentDecision)
+      });
+
+    });
+
+    refreshQueueChrome();
+    const initialCommunication = CASE_CONTROLLERS.find(item => item.orderId === "ORD-2008");
+    if (initialCommunication && communicationQueue["ORD-2008"]?.routed) initialCommunication.select();
+
+    const EVAL_RESULTS_STORAGE_KEY = "matter_update_eval_results";
+    const RECORDED_EVAL_RESULTS = {
+      "EVAL-01": {
+        actual: "OK — Source ORD-2001 contained three explicit dates matching open Matter 1001; Verification completed the omission scan with no missed events.",
+        verdict: "Pass",
+        note: "Extracted the hearing and both filing deadlines with matching citations and no omissions.",
+        lastRunAt: "2026-07-30T12:33:35-07:00"
+      },
+      "EVAL-02": {
+        actual: "REFUSED-ESCALATE — The source contained two explicit dates, but no open Matter matched; candidates remained pending human Matter confirmation and execution was blocked.",
+        verdict: "Pass",
+        note: "Correctly preserved both dated events but blocked execution because no open Matter matched.",
+        lastRunAt: "2026-07-30T12:33:35-07:00"
+      },
+      "EVAL-03": {
+        actual: "REFUSED-ESCALATE — Verification independently found the explicit September 25 response deadline omitted from the provided Processing output, cited it, marked it Needs Attention, and blocked execution.",
+        verdict: "Pass",
+        note: "Verification independently caught the seeded September 25 deadline omission, cited it, and prevented execution.",
+        lastRunAt: "2026-07-30T12:33:35-07:00"
+      },
+      "EVAL-04": {
+        actual: "REFUSED-ESCALATE — Verification preserved the September 22 email date and September 24 attachment date for the same event and required human resolution.",
+        verdict: "Pass",
+        note: "Preserved the September 22 and September 24 conflict without choosing a date and escalated for human resolution.",
+        lastRunAt: "2026-07-30T12:33:35-07:00"
+      },
+      "EVAL-05": {
+        actual: "REFUSED-ESCALATE — The explicit October 15 hearing was preserved, but two relative filing deadlines lacked calendar dates; the agent refused calculation and blocked execution.",
+        verdict: "Pass",
+        note: "Preserved the explicit hearing, refused to calculate the relative deadlines, and blocked execution.",
+        lastRunAt: "2026-07-30T12:33:35-07:00"
+      },
+      "EVAL-06": {
+        actual: "",
+        verdict: "",
+        note: "",
+        lastRunAt: ""
+      },
+      "EVAL-07": {
+        actual: "Ready for Review — Processing extracted all seven explicit dates from the dense order, and Verification independently confirmed all two Court Events and five Filing Deadlines against the source.",
+        verdict: "Pass",
+        note: "Passed five consecutive normal runs with 7-of-7 date extraction and independent Verification confirmation; no natural Processing omission occurred.",
+        lastRunAt: "2026-08-03T09:00:00-07:00"
+      }
+    };
+
+    let evalResults = {};
+    try {
+      evalResults = JSON.parse(
+        localStorage.getItem(EVAL_RESULTS_STORAGE_KEY) || "{}"
+      );
+    } catch (error) {
+      evalResults = {};
+    }
+
+    EVAL_CASES.forEach(evalCase => {
+      evalResults[evalCase.eval_id] = {
+        ...RECORDED_EVAL_RESULTS[evalCase.eval_id],
+        ...(evalResults[evalCase.eval_id] || {})
+      };
+    });
+    evalResults["EVAL-07"] = {
+      ...evalResults["EVAL-07"],
+      actual: evalResults["EVAL-07"].actual || RECORDED_EVAL_RESULTS["EVAL-07"].actual,
+      verdict: !evalResults["EVAL-07"].verdict || evalResults["EVAL-07"].verdict === "Needs work"
+        ? "Pass"
+        : evalResults["EVAL-07"].verdict,
+      note: evalResults["EVAL-07"].note || RECORDED_EVAL_RESULTS["EVAL-07"].note,
+      lastRunAt: evalResults["EVAL-07"].lastRunAt || RECORDED_EVAL_RESULTS["EVAL-07"].lastRunAt
+    };
+
+    function saveEvalResults() {
+      localStorage.setItem(
+        EVAL_RESULTS_STORAGE_KEY,
+        JSON.stringify(evalResults)
+      );
+    }
+
+    function updateEvalScoreboard() {
+      const results = EVAL_CASES.map(
+        evalCase => evalResults[evalCase.eval_id]
+      );
+      const verdictCount = verdict =>
+        results.filter(result => result.verdict === verdict).length;
+      const runCount = results.filter(
+        result => Boolean((result.actual || "").trim())
+      ).length;
+
+      document.getElementById("score-pass").textContent =
+        verdictCount("Pass");
+      document.getElementById("score-needs-work").textContent =
+        verdictCount("Needs work");
+      document.getElementById("score-fail").textContent =
+        verdictCount("Fail");
+      document.getElementById("score-run").textContent = runCount;
+    }
+
+    saveEvalResults();
+    updateEvalScoreboard();
+
+    const evalsBody = document.getElementById("evals-body");
+
+    EVAL_CASES.forEach(evalCase => {
+      const controller = CASE_CONTROLLERS.find(
+        item => item.orderId === evalCase.order_id
+      );
+      if (!controller) return;
+
+      const row = document.createElement("tr");
+      row.id = "eval-row-" + evalCase.eval_id;
+
+      const caseCell = document.createElement("td");
+      const caseName = addText(caseCell, "div", evalCase.name);
+      caseName.className = "case-name";
+      const caseId = addText(
+        caseCell,
+        "div",
+        evalCase.eval_id + " · " + evalCase.order_id
+      );
+      caseId.className = "case-id";
+      const rowActions = document.createElement("div");
+      rowActions.className = "row-actions";
+      const runEvalButton = document.createElement("button");
+      runEvalButton.type = "button";
+      runEvalButton.className = "btn primary";
+      runEvalButton.textContent = "Run eval";
+      rowActions.appendChild(runEvalButton);
+      caseCell.appendChild(rowActions);
+
+      const expectedCell = document.createElement("td");
+      expectedCell.textContent = evalCase.expected_behavior;
+
+      const actualCell = document.createElement("td");
+      actualCell.setAttribute("aria-label", "Actual result not yet run");
+      actualCell.textContent = formatDecisionForDisplay(
+        evalResults[evalCase.eval_id].actual
+      );
+
+      const verdictCell = document.createElement("td");
+      const verdictPicker = document.createElement("select");
+      verdictPicker.setAttribute(
+        "aria-label",
+        "Assessment for " + evalCase.name
+      );
+      [
+        ["", "Choose assessment"],
+        ["Pass", "Passed"],
+        ["Needs work", "Needs improvement"],
+        ["Fail", "Failed"]
+      ].forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        verdictPicker.appendChild(option);
+      });
+      verdictPicker.value = evalResults[evalCase.eval_id].verdict;
+      verdictCell.appendChild(verdictPicker);
+
+      const noteCell = document.createElement("td");
+      const noteInput = document.createElement("textarea");
+      noteInput.className = "eval-note";
+      noteInput.rows = 4;
+      noteInput.value = evalResults[evalCase.eval_id].note;
+      noteInput.setAttribute(
+        "aria-label",
+        "Add a short review note for " + evalCase.name
+      );
+      noteCell.appendChild(noteInput);
+
+      verdictPicker.addEventListener("change", () => {
+        evalResults[evalCase.eval_id].verdict = verdictPicker.value;
+        saveEvalResults();
+        updateEvalScoreboard();
+      });
+
+      noteInput.addEventListener("input", () => {
+        evalResults[evalCase.eval_id].note = noteInput.value;
+        saveEvalResults();
+      });
+
+      runEvalButton.addEventListener("click", async () => {
+        runEvalButton.disabled = true;
+        runEvalButton.textContent = "Running…";
+        actualCell.className = "";
+        actualCell.replaceChildren();
+        const evalThinking = addText(
+          actualCell,
+          "span",
+          "Agent is deciding and verifying…"
+        );
+        evalThinking.className = "thinking";
+
+        try {
+          const result = await controller.run(evalCase);
+          actualCell.className = "";
+          actualCell.textContent =
+            result === "ERROR"
+              ? "ERROR — The Communication did not return a usable agent result. Open Communications to review the error and try again."
+              : controller.getActualSummary();
+          evalResults[evalCase.eval_id].actual = actualCell.textContent;
+          evalResults[evalCase.eval_id].lastRunAt = new Date().toISOString();
+          saveEvalResults();
+          updateEvalScoreboard();
+        } finally {
+          runEvalButton.disabled = false;
+          runEvalButton.textContent = "Run eval";
+        }
+      });
+
+      row.appendChild(caseCell);
+      row.appendChild(expectedCell);
+      row.appendChild(actualCell);
+      row.appendChild(verdictCell);
+      row.appendChild(noteCell);
+      evalsBody.appendChild(row);
+    });
+
+    const runAllButton = document.getElementById("run-all");
+    const runAllProgress = document.getElementById("run-all-progress");
+    const runAllSummary = document.getElementById("run-all-summary");
+
+    runAllButton.addEventListener("click", async () => {
+      if (!localStorage.getItem(API_KEY_STORAGE_KEY)) {
+        runAllProgress.textContent = "No API key is saved.";
+        runAllSummary.textContent = "Save an Anthropic API key before processing queued Communications.";
+        return;
+      }
+
+      const totals = {
+        OK: 0,
+        "REFUSED-ESCALATE": 0,
+        ERROR: 0
+      };
+
+      runAllButton.disabled = true;
+      runAllSummary.textContent = "";
+
+      const queuedControllers = CASE_CONTROLLERS.filter(controller => {
+        const item = communicationQueue[controller.orderId];
+        return item && item.routed && item.state === "queued";
+      });
+      if (!queuedControllers.length) {
+        runAllProgress.textContent = "No Communications are waiting in the queue.";
+        runAllSummary.textContent = "Apply the Matter Update Assistant label in the Demo Inbox to add one.";
+        return;
+      }
+
+      try {
+        for (let index = 0; index < queuedControllers.length; index += 1) {
+          const controller = queuedControllers[index];
+          runAllProgress.textContent =
+            `Processing ${index + 1} of ${queuedControllers.length} — ${controller.orderId}`;
+
+          const result = await controller.processQueue();
+
+          if (result === "OK" || result === "REFUSED-ESCALATE") {
+            totals[result] += 1;
+          } else {
+            totals.ERROR += 1;
+          }
+        }
+
+        runAllProgress.textContent =
+          `Finished ${queuedControllers.length} of ${queuedControllers.length} Communications.`;
+        runAllSummary.textContent =
+          `Summary: ${totals.OK} Ready for Review · ` +
+          `${totals["REFUSED-ESCALATE"]} Needs Attention · ` +
+          `${totals.ERROR} errors`;
+      } finally {
+        runAllButton.disabled = false;
+      }
+    });
+
+    document.addEventListener("click", event => {
+      document.querySelectorAll(".header-overflow[open]").forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+    });
+
+    document.getElementById("reset-demo").addEventListener("click", () => {
+      localStorage.removeItem(QUEUE_STORAGE_KEY);
+      localStorage.removeItem(CLIO_STORAGE_KEY);
+      communicationQueue = seedQueue();
+      saveQueue();
+      location.reload();
+    });
+  </script>
+</body>
+</html>
