@@ -1,19 +1,19 @@
 # Matter Update Assistant
 
-Matter Update Assistant is an agentic AI prototype for legal operations teams. It reads fictional court notices and prepares calendar updates for a Lead Paralegal to review.
+Matter Update Assistant is an agentic AI orchestration prototype for law firms. It reads fictional court notices and prepares calendar updates for a Paralegal to review.
 
 **[Try the live prototype](https://schultzetressa-rgb.github.io/matter-update-assistant/)**
 
 ## The problem
 
-Paralegals spend time reading court notices, finding the right matter, and entering hearings and filing dates by hand. This work is repetitive, and a missed or incorrect date can have serious consequences.
+Paralegals spend time reading court notices, finding the right matter, and entering hearings and filing dates by hand. This work is repetitive, and a missed or incorrect date can have serious consequences for clients and attorneys, including disbarement.
 
 ## What I built
 
 The prototype:
 
 - Reads a court notice or scheduling order
-- Matches it to a fictional open matter
+- Matches it to a fictional open matter in Clio (legal practice management system)
 - Finds dates that are clearly written in the source
 - Produces structured calendar entries with source citations
 - Uses independent verification to check for errors and missed dates
@@ -30,7 +30,7 @@ Open the **Review Queue** and choose:
 - `ORD-2008` for a possible duplicate that needs a human decision
 - `ORD-2016` for an unsupported item that is rejected safely
 
-You can also open **Demo Inbox** to process a new fictional order and **Evals** to see how the prototype was tested.
+You can also open **Demo Inbox** to process a new fictional order (after entering your own Anthropic API key) and **Evals** to see how the prototype was tested.
 
 ## Important safety choices
 
