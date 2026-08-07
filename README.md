@@ -1,6 +1,6 @@
 # Matter Update Assistant
 
-Matter Update Assistant is an AI prototype for legal operations teams. It reads fictional court notices and prepares calendar updates for a Lead Paralegal to review.
+Matter Update Assistant is an agentic AI prototype for legal operations teams. It reads fictional court notices and prepares calendar updates for a Lead Paralegal to review.
 
 **[Try the live prototype](https://schultzetressa-rgb.github.io/matter-update-assistant/)**
 
@@ -15,10 +15,12 @@ The prototype:
 - Reads a court notice or scheduling order
 - Matches it to a fictional open matter
 - Finds dates that are clearly written in the source
-- Prepares calendar entries with supporting quotes
-- Checks the work a second time for errors or missed dates
-- Flags unclear, conflicting, or duplicate information
-- Requires a person to review everything before any simulated update
+- Produces structured calendar entries with source citations
+- Uses independent verification to check for errors and missed dates
+- Follows clear guardrails and escalation paths for unclear, conflicting, or duplicate information
+- Uses a human-in-the-loop approval step before any simulated update
+
+The workflow uses agent orchestration: a Router selects the supported path, a Processing role prepares the result, and a separate Verification role checks the original source before the work reaches a person.
 
 ## Try the demo
 
@@ -41,19 +43,21 @@ You can also open **Demo Inbox** to process a new fictional order and **Evals** 
 
 ## How I tested it
 
-The prototype includes seven passing test cases. They cover a normal order, a missing matter match, a missed deadline, conflicting dates, relative deadlines, a possible duplicate, and an unsupported communication.
+The prototype includes seven passing evals using synthetic data. They cover a normal order, a missing matter match, a missed deadline, conflicting dates, relative deadlines, a possible duplicate, and an unsupported communication.
 
-Testing found problems with decision consistency, duplicate handling, citations, parsing, and test setup. I fixed those issues and reran the tests. The results shown in the prototype are regression results, not flawless first attempts.
+Testing found problems with decision consistency, duplicate handling, citations, structured-output parsing, and eval setup. I fixed those issues and reran the test set. The results shown in the prototype are regression evals, not flawless first attempts.
 
 ## What this project shows
 
 This project shows how I:
 
 - Turn a high-risk workflow into a focused product
-- Decide what AI should do and what people must control
-- Design clear review, refusal, and error states
+- Design an agentic workflow with clear roles and tool boundaries
+- Decide what AI should do and where human-in-the-loop control is required
+- Create guardrails, escalation paths, and clear failure states
 - Build a working prototype
-- Test important edge cases and improve the product from failures
+- Create evals for happy paths, edge cases, and safety boundaries
+- Improve the product through failure analysis and regression testing
 - Explain limitations honestly
 
 ## Prototype limits
