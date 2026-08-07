@@ -455,11 +455,18 @@ textarea { resize: vertical; }
 .audit-check { padding: var(--sp-3); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); }
 .audit-check strong { display: block; margin-bottom: var(--sp-1); }
 .audit-check span { color: var(--ink-2); }
-.review-bar { position: sticky; top: var(--sp-3); z-index: 2; padding: var(--sp-4); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.review-bar { padding: var(--sp-4); background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .review-bar .action-row { margin-top: var(--sp-3); }
 .review-summary { margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); color: var(--ink-2); }
 .review-guidance { margin: 0 0 var(--sp-3); padding-left: var(--sp-3); border-left: 2px solid var(--warn); color: var(--ink); }
 .review-guidance.ready { border-left-color: var(--ok); }
+.feedback-prompt { padding: var(--sp-3) var(--sp-4); }
+.feedback-prompt .feedback-actions { margin: 0; align-items: center; justify-content: flex-start; flex-wrap: wrap; }
+.feedback-prompt .feedback-actions strong { margin-right: var(--sp-2); }
+.feedback-details { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; margin-top: var(--sp-3); }
+.feedback-details[hidden] { display: none; }
+.feedback-details input { min-width: 0; }
+.feedback-details .workflow-state { grid-column: 1 / -1; margin: 0; }
 .secondary-details { border: var(--border-w) solid var(--line); border-radius: var(--radius-sm); background: var(--bg-inset); }
 .secondary-details summary { cursor: pointer; padding: var(--sp-3) var(--sp-4); font-weight: 700; }
 .secondary-details > div { padding: 0 var(--sp-4) var(--sp-4); }
@@ -469,6 +476,8 @@ textarea { resize: vertical; }
 .muted { color: var(--ink-2); }
 @media (max-width: 900px) {
   .improvement-grid, .candidate-grid, .edit-fields { grid-template-columns: 1fr; }
+  .feedback-details { grid-template-columns: 1fr; }
+  .feedback-details .workflow-state { grid-column: 1; }
   .inbox-card { grid-template-columns: 1fr; }
   .inbox-side { justify-items: start; text-align: left; }
 }
@@ -497,7 +506,7 @@ textarea { resize: vertical; }
         <div class="queue-tools">
           <button id="run-all" class="btn" type="button">Process Waiting Communications</button>
           <button id="reset-demo" class="btn" type="button">Reset demo</button>
-          <p class="progress" id="run-all-progress">Not started.</p>
+          <p class="progress" id="run-all-progress"></p>
           <p class="summary-text" id="run-all-summary"></p>
         </div>
       </div>
@@ -3251,6 +3260,7 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
         setCaseOutcome("Approved", "ok");
         approveButton.disabled = true;
         escalateButton.disabled = true;
+        feedbackWell.hidden = false;
         appendRunLog(order.order_id, caseState.agentDecision, "Approved & sent to simulated Clio");
       });
 
@@ -3283,6 +3293,7 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
         savedFollowupNoteText.textContent = reason;
         savedFollowupNote.hidden = true;
         followupConfirmation.hidden = false;
+        feedbackWell.hidden = false;
         appendRunLog(order.order_id, caseState.agentDecision, "Flagged for follow-up — " + reason);
       });
 
@@ -3292,6 +3303,7 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
         escalationReason.value = "";
         savedFollowupNote.hidden = false;
         syncCommunicationReadiness();
+        feedbackWell.hidden = !communicationQueue[order.order_id].feedback;
         appendRunLog(order.order_id, caseState.agentDecision, "Returned to review");
       });
 
@@ -3312,6 +3324,77 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
       reviewGuidance = addText(reviewWell, "p", "");
       reviewWell.appendChild(humanGate);
       updateReviewDecision();
+
+      const feedbackWell = document.createElement("div");
+      feedbackWell.className = "feedback-prompt";
+      const feedbackActions = document.createElement("div");
+      feedbackActions.className = "action-row feedback-actions";
+      addText(feedbackActions, "strong", "Was the assistant’s work helpful?");
+      const helpfulButton = document.createElement("button");
+      helpfulButton.type = "button";
+      helpfulButton.className = "btn";
+      helpfulButton.textContent = "👍";
+      helpfulButton.setAttribute("aria-label", "Helpful");
+      helpfulButton.title = "Helpful";
+      const notHelpfulButton = document.createElement("button");
+      notHelpfulButton.type = "button";
+      notHelpfulButton.className = "btn";
+      notHelpfulButton.textContent = "👎";
+      notHelpfulButton.setAttribute("aria-label", "Not helpful");
+      notHelpfulButton.title = "Not helpful";
+      feedbackActions.appendChild(helpfulButton);
+      feedbackActions.appendChild(notHelpfulButton);
+      const feedbackReason = document.createElement("input");
+      feedbackReason.type = "text";
+      feedbackReason.placeholder = "Tell us more (optional)";
+      feedbackReason.setAttribute("aria-label", "Tell us more about the assistant's work (optional)");
+      const saveFeedbackButton = document.createElement("button");
+      saveFeedbackButton.type = "button";
+      saveFeedbackButton.className = "btn primary";
+      saveFeedbackButton.textContent = "Save feedback";
+      const feedbackStatus = addText(feedbackWell, "p", "");
+      feedbackStatus.className = "workflow-state";
+      const feedbackDetails = document.createElement("div");
+      feedbackDetails.className = "feedback-details";
+      feedbackDetails.appendChild(feedbackReason);
+      feedbackDetails.appendChild(saveFeedbackButton);
+      feedbackDetails.appendChild(feedbackStatus);
+      feedbackWell.appendChild(feedbackActions);
+      feedbackWell.appendChild(feedbackDetails);
+      let selectedFeedback = communicationQueue[order.order_id].feedback?.rating || "";
+      feedbackReason.value = communicationQueue[order.order_id].feedback?.note || "";
+      feedbackWell.hidden = !["sent", "followup", "notapplicable"].includes(communicationQueue[order.order_id].state) && !selectedFeedback;
+      function renderFeedbackSelection() {
+        helpfulButton.classList.toggle("primary", selectedFeedback === "helpful");
+        notHelpfulButton.classList.toggle("primary", selectedFeedback === "not_helpful");
+        helpfulButton.setAttribute("aria-pressed", String(selectedFeedback === "helpful"));
+        notHelpfulButton.setAttribute("aria-pressed", String(selectedFeedback === "not_helpful"));
+        feedbackDetails.hidden = !selectedFeedback;
+        feedbackStatus.hidden = !communicationQueue[order.order_id].feedback;
+        feedbackStatus.textContent = communicationQueue[order.order_id].feedback
+          ? "Saved feedback: " + (selectedFeedback === "helpful" ? "Helpful" : "Not helpful")
+          : "";
+      }
+      helpfulButton.addEventListener("click", () => { selectedFeedback = "helpful"; renderFeedbackSelection(); });
+      notHelpfulButton.addEventListener("click", () => { selectedFeedback = "not_helpful"; renderFeedbackSelection(); });
+      saveFeedbackButton.addEventListener("click", () => {
+        if (!selectedFeedback) {
+          feedbackStatus.textContent = "Choose Helpful or Not helpful first";
+          return;
+        }
+        const note = feedbackReason.value.trim();
+        communicationQueue[order.order_id].feedback = { rating: selectedFeedback, note };
+        saveQueue();
+        feedbackStatus.hidden = false;
+        feedbackStatus.textContent = "Saved feedback: " + (selectedFeedback === "helpful" ? "Helpful" : "Not helpful");
+        appendRunLog(
+          order.order_id,
+          caseState.agentDecision,
+          "Feedback saved — " + (selectedFeedback === "helpful" ? "Helpful" : "Not helpful") + (note ? ": " + note : "")
+        );
+      });
+      renderFeedbackSelection();
+      reviewWell.appendChild(feedbackWell);
 
       const originalDetails = document.createElement("details");
       originalDetails.className = "secondary-details";
@@ -3613,8 +3696,9 @@ REVIEW INSTRUCTION: Review the Matter match, proposed updates, and citations bef
 
     runAllButton.addEventListener("click", async () => {
       if (!runtimeApiKey) {
-        runAllProgress.textContent = "No live-run key is available.";
-        runAllSummary.textContent = "Review the preloaded audit records, or open Optional live run to use your own key for this tab.";
+        runAllProgress.textContent = "API key required for live processing.";
+        runAllSummary.className = "boundary-note";
+        runAllSummary.textContent = "Open Optional live run and enter your Anthropic API key for this tab. You can review the preloaded audit records without a key.";
         return;
       }
 
