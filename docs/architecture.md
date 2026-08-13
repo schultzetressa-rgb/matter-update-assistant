@@ -19,35 +19,35 @@ The system is built so that its failure mode is stopping, not guessing.
 ```mermaid
 flowchart TD
     subgraph Router
-        R1[Classify the communication]
-        R2{Is this a court<br/>notice or order?}
+        R1["Classify the communication"]
+        R2{"Is this a court<br/>notice or order?"}
     end
     subgraph Processing
-        P1[Read source text]
-        P2[Match to an open matter]
-        P3[Extract explicit dates only]
-        P4[Attach a citation to every value]
-        P5[Emit structured candidates]
+        P1["Read source text"]
+        P2["Match to an open matter"]
+        P3["Extract explicit dates only"]
+        P4["Attach a citation to every value"]
+        P5["Emit structured candidates"]
     end
     subgraph Verification
-        V1[Re-read the ORIGINAL source]
-        V2[Check each proposed value]
-        V3[Independent omission scan]
-        V4[Check citation quality]
-        V5[Report discrepancies separately]
+        V1["Re-read the ORIGINAL source"]
+        V2["Check each proposed value"]
+        V3["Independent omission scan"]
+        V4["Check citation quality"]
+        V5["Report discrepancies separately"]
     end
     subgraph Human
-        H1[Resolve or exclude<br/>each flagged item]
-        H2[Approve]
+        H1["Resolve or exclude<br/>each flagged item"]
+        H2["Approve"]
     end
 
     R1 --> R2
-    R2 -->|No| X[Reject. No records proposed.]
-    R2 -->|Yes| P1
+    R2 -->|"No"| X["Reject, no records proposed"]
+    R2 -->|"Yes"| P1
     P1 --> P2 --> P3 --> P4 --> P5
     P5 --> V1
     V1 --> V2 --> V3 --> V4 --> V5
-    V5 --> H1 --> H2 --> W[Simulated write to Clio]
+    V5 --> H1 --> H2 --> W["Simulated write to Clio"]
 
     style X fill:#fee2e2,stroke:#dc2626
     style H2 fill:#dbeafe,stroke:#2563eb
@@ -123,10 +123,10 @@ stateDiagram-v2
     Received --> Rejected: Router says out of scope
     Received --> Processing: Supported source
     Processing --> Verifying: Candidates drafted
-    Verifying --> NeedsAttention: Omission, conflict,<br/>duplicate, bad citation,<br/>or no matter match
+    Verifying --> NeedsAttention: Omission, conflict, duplicate, or no matter match
     Verifying --> ReadyForReview: All findings supported
-    NeedsAttention --> ReadyForReview: Human resolves<br/>or excludes each item
-    ReadyForReview --> Verifying: Human edits a value<br/>(VR-7: verification is stale)
+    NeedsAttention --> ReadyForReview: Human resolves or excludes each item
+    ReadyForReview --> Verifying: Human edit makes verification stale (VR-7)
     ReadyForReview --> Approved: Paralegal approves
     Approved --> [*]: Simulated Clio write
     Rejected --> [*]

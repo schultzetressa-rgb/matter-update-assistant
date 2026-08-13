@@ -40,18 +40,18 @@ A working prototype where the assistant does the reading and a human keeps the d
 
 ```mermaid
 flowchart LR
-    A[Court notice<br/>arrives] --> B{Router}
-    B -->|Not a court notice| R[Rejected<br/>no records proposed]
-    B -->|Supported| C[Processing agent]
-    C -->|Reads source<br/>extracts explicit dates<br/>cites every value| D[Draft entries]
-    D --> E[Verification agent]
-    E -->|Re-reads original source<br/>independent omission scan<br/>checks every citation| F{All findings<br/>supported?}
-    F -->|Discrepancy, omission,<br/>conflict, or duplicate| G[Needs Attention<br/>execution blocked]
-    F -->|Clean| H[Ready for Review]
-    G --> I[Lead paralegal<br/>resolves or excludes]
+    A["Court notice arrives"] --> B{"Router"}
+    B -->|"Not a court notice"| R["Rejected<br/>no records proposed"]
+    B -->|"Supported"| C["Processing agent<br/>reads source, extracts<br/>explicit dates, cites each"]
+    C --> D["Draft entries"]
+    D --> E["Verification agent<br/>re-reads original source<br/>independent omission scan"]
+    E --> F{"All findings<br/>supported?"}
+    F -->|"Omission, conflict,<br/>or duplicate"| G["Needs Attention<br/>execution blocked"]
+    F -->|"Clean"| H["Ready for Review"]
+    G --> I["Lead paralegal<br/>resolves or excludes"]
     H --> I
-    I --> J[Human approval]
-    J --> K[Simulated Clio write]
+    I --> J["Human approval"]
+    J --> K["Simulated Clio write"]
 
     style G fill:#fef3c7,stroke:#d97706
     style R fill:#fee2e2,stroke:#dc2626
