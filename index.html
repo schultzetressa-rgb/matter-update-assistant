@@ -637,7 +637,7 @@ textarea { resize: vertical; }
   </div>
 
   <script>
-    const MODEL = "claude-sonnet-4-5";
+    const MODEL = "claude-sonnet-5-5";
     const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
 
     const SYSTEM_PROMPT = `ROLE:
@@ -2209,12 +2209,14 @@ Return the result using the exact labeled fields in the system prompt.`;
           headers: {
             "x-api-key": apiKey,
             "anthropic-version": "2023-06-01",
+            "anthropic-beta": "server-side-fallback-2026-07-01",
             "anthropic-dangerous-direct-browser-access": "true",
             "content-type": "application/json"
           },
           body: JSON.stringify({
             model: MODEL,
-            max_tokens: 4000,
+            max_tokens: 16000,
+            fallbacks: "default",
             system: SYSTEM_PROMPT,
             messages: [
               {
